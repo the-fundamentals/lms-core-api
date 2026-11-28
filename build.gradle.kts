@@ -68,6 +68,7 @@ val springdocVersion = project.property("springdocVersion") as String
 val openapiJacksonNullableVersion = project.property("openapiJacksonNullableVersion") as String
 val awsSdkVersion = project.property("awsSdkVersion") as String
 val iCal4jVersion = project.property("iCal4jVersion") as String
+val awsJdbcWrapper = project.property("awsJdbcWrapper") as String
 
 dependencies {
     // Spring Boot starters
@@ -85,6 +86,7 @@ dependencies {
     implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     implementation("software.amazon.awssdk:s3")
     implementation("software.amazon.awssdk:signin")
+    implementation("software.amazon.jdbc:aws-advanced-jdbc-wrapper:$awsJdbcWrapper")
 
     // Misc libs
     implementation("org.mnode.ical4j:ical4j:$iCal4jVersion")
