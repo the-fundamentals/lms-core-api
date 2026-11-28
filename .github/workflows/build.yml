@@ -92,10 +92,13 @@ jobs:
       #   docker run --env-file /etc/lms/app.env ...
       # Add/rename a var with the EC2_ prefix in GitHub settings to pick it up —
       # no workflow edit required.
+      #
+      # Also always appends SPRING_PROFILES_ACTIVE from the same-named GitHub var.
       - name: Load variables from GitHub Variables
         id: ec2-vars
         env:
           GITHUB_VARS: ${{ toJSON(vars) }}
+          SPRING_PROFILES_ACTIVE: ${{ vars.SPRING_PROFILES_ACTIVE }}
         run: |
           # Dual KEY=value lines for Docker --env-file / shell EnvironmentFile.
           # base64 avoids SSM/shell escaping issues for arbitrary values.
@@ -138,7 +141,11 @@ jobs:
                 "mv /etc/lms/app.env.tmp /etc/lms/app.env",
                 "trap \"docker logout ghcr.io\" EXIT",
                 "echo \($tok) | docker login ghcr.io -u \($usr) --password-stdin",
-                "docker pull \($img)"
+                "docker pull \($img)",
+                "docker stop api 2>/dev/null || true",
+                "docker rm api 2>/dev/null || true",
+                "docker run -d --rm --name api -p 80:8080 --env-file /etc/lms/app.env \($img)",
+                "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')
 
