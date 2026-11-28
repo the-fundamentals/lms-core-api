@@ -82,50 +82,64 @@ jobs:
       # EC2_* variable forwarding
       # ---------------------------
       # Any GitHub Actions variable (repository or environment `dev`) whose name
-      # starts with `EC2_` is automatically forwarded to the instance via SSM.
+      # starts with `EC2_` is written to /etc/lms/app.env on the instance (mode 600).
       # Secrets are NOT included — only `vars`, not `secrets`.
       #
-      # On the instance each matching var is exported twice:
+      # Each matching var is stored twice:
       #   EC2_DATABASE_URL=...   (original name)
       #   DATABASE_URL=...       (prefix stripped)
-      # so consumers can read either form. Add/rename a var with the EC2_ prefix
-      # in GitHub settings to pick it up — no workflow edit required.
+      # so consumers can read either form. Point containers at the file with
+      #   docker run --env-file /etc/lms/app.env ...
+      # Add/rename a var with the EC2_ prefix in GitHub settings to pick it up —
+      # no workflow edit required.
       - name: Load variables from GitHub Variables
         id: ec2-vars
         env:
           GITHUB_VARS: ${{ toJSON(vars) }}
         run: |
-          EC2_EXPORTS=$(jq -c '
+          # Dual KEY=value lines for Docker --env-file / shell EnvironmentFile.
+          # base64 avoids SSM/shell escaping issues for arbitrary values.
+          ENV_FILE=$(jq -r '
             to_entries
             | map(select(.key | startswith("EC2_")))
             | map(
-                "export \(.key)=\(.value | @sh)",
-                "export \(.key | ltrimstr("EC2_"))=\(.value | @sh)"
+                "\(.key)=\(.value)",
+                "\(.key | ltrimstr("EC2_"))=\(.value)"
               )
+            | .[]
           ' <<< "$GITHUB_VARS")
-          echo "exports=$EC2_EXPORTS" >> "$GITHUB_OUTPUT"
+          echo "::notice::Writing to /etc/lms/app.env:"
+          if [ -z "$ENV_FILE" ]; then
+            echo "  (none)"
+          else
+            printf '%s\n' "$ENV_FILE"
+          fi
+          ENV_B64=$(printf '%s\n' "$ENV_FILE" | base64 -w0)
+          echo "env_b64=$ENV_B64" >> "$GITHUB_OUTPUT"
 
       - name: Connect & Deploy to EC2
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REG_USER: ${{ github.actor }}
-          EC2_EXPORTS: ${{ steps.ec2-vars.outputs.exports }}
+          ENV_B64: ${{ steps.ec2-vars.outputs.env_b64 }}
         run: |
           PARAMS=$(jq -n \
             --arg img "$IMAGE" \
             --arg tok "$TOKEN" \
             --arg usr "$REG_USER" \
-            --argjson exports "$EC2_EXPORTS" \
+            --arg b64 "$ENV_B64" \
             '{
-              commands: (
-                ["set -euo pipefail", "export HOME=/root"]
-                + $exports
-                + [
-                  "trap \"docker logout ghcr.io\" EXIT",
-                  "echo \($tok) | docker login ghcr.io -u \($usr) --password-stdin",
-                  "docker pull \($img)"
-                ]
-              )
+              commands: [
+                "set -euo pipefail",
+                "export HOME=/root",
+                "mkdir -p /etc/lms",
+                "echo \($b64) | base64 -d > /etc/lms/app.env.tmp",
+                "chmod 600 /etc/lms/app.env.tmp",
+                "mv /etc/lms/app.env.tmp /etc/lms/app.env",
+                "trap \"docker logout ghcr.io\" EXIT",
+                "echo \($tok) | docker login ghcr.io -u \($usr) --password-stdin",
+                "docker pull \($img)"
+              ]
             }')
 
           COMMAND_ID=$(
