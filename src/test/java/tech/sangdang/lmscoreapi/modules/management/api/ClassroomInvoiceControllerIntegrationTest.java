@@ -174,6 +174,27 @@ class ClassroomInvoiceControllerIntegrationTest {
   }
 
   @Test
+  @DisplayName("fails to create an adhoc invoice for a removed member")
+  void createClassroomInvoiceAdhoc_removedMember_returns404() throws Exception {
+    when(classroomMemberRepository.findById(MEMBER_ID))
+        .thenReturn(
+            Optional.of(
+                classroomMember(
+                    MEMBER_ID, CLASSROOM_ID, ACCOUNT_ID, ClassroomMemberStatus.REMOVED)));
+
+    mockMvc
+        .perform(
+            post("/admin/classrooms/{classroomId}/invoices", CLASSROOM_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(adhocCommand()))
+                .with(adminJwt()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("CLASSROOM_MEMBER_NOT_FOUND"));
+
+    verify(classroomInvoiceRepository, never()).insert(any());
+  }
+
+  @Test
   @DisplayName("updates draft invoice lines and recomputes totals")
   void updateClassroomInvoice_draft_returns200() throws Exception {
     when(classroomInvoiceRepository.findById(INVOICE_ID))

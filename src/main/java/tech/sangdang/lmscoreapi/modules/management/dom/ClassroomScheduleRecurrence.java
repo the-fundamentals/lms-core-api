@@ -39,4 +39,8 @@ public class ClassroomScheduleRecurrence {
   // Session content template: copied onto sessions by ClassroomSessionGenerationServiceImpl
   private String name;
   private String description;
+
+  public boolean isDeleted() {
+    return deletedDate != null;
+  }
 }

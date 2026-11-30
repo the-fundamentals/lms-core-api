@@ -146,12 +146,13 @@ public class ClassroomInvoiceServiceImpl implements ClassroomInvoiceService {
         .collect(Collectors.toSet());
   }
 
+  /** Active members only — adhoc invoice create must not target REMOVED rows. */
   private ClassroomMember requireMemberInClassroom(UUID classroomId, UUID memberId) {
     ClassroomMember member =
         classroomMemberRepository
             .findById(memberId)
             .orElseThrow(() -> ObjectNotFoundException.of(ClassroomMember.class, memberId));
-    if (!classroomId.equals(member.getClassroomId())) {
+    if (!classroomId.equals(member.getClassroomId()) || !member.isActive()) {
       throw ObjectNotFoundException.of(ClassroomMember.class, memberId);
     }
     return member;

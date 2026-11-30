@@ -398,6 +398,25 @@ class ClassroomMemberControllerIntegrationTest {
   }
 
   @Test
+  @DisplayName("fails to remove a member that is already removed")
+  void removeClassroomMember_alreadyRemoved_returns404() throws Exception {
+    when(classroomMemberRepository.findById(MEMBER_ID))
+        .thenReturn(
+            Optional.of(
+                classroomMember(
+                    MEMBER_ID, CLASSROOM_ID, ACCOUNT_ID, ClassroomMemberStatus.REMOVED)));
+
+    mockMvc
+        .perform(
+            delete("/admin/classrooms/{classroomId}/members/{memberId}", CLASSROOM_ID, MEMBER_ID)
+                .with(adminJwt()))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("CLASSROOM_MEMBER_NOT_FOUND"));
+
+    verify(classroomMemberRepository, never()).update(any());
+  }
+
+  @Test
   @DisplayName("lists all classroom members")
   void getAllClassroomMembers_returns200() throws Exception {
     when(classroomRepository.findById(CLASSROOM_ID)).thenReturn(Optional.of(classroom()));

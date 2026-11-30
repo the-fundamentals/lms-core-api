@@ -14,6 +14,7 @@ import static tech.sangdang.lmscoreapi.helpers.SecurityTestSupport.adminJwt;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomFixtures.CLASSROOM_ID;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomFixtures.classroom;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomScheduleRecurrenceFixtures.BY_DAY;
+import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomScheduleRecurrenceFixtures.DELETED_AT;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomScheduleRecurrenceFixtures.DESCRIPTION;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomScheduleRecurrenceFixtures.END_TIME;
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomScheduleRecurrenceFixtures.END_TIME_VALUE;
@@ -334,8 +335,10 @@ class ClassroomScheduleRecurrenceControllerIntegrationTest {
   @CsvSource({
     "fails to get a recurrence that does not exist, GET, MISSING",
     "fails to get a recurrence that belongs to another classroom, GET, WRONG_CLASSROOM",
+    "fails to get a soft-deleted recurrence, GET, SOFT_DELETED",
     "fails to delete a recurrence that does not exist, DELETE, MISSING",
-    "fails to delete a recurrence that belongs to another classroom, DELETE, WRONG_CLASSROOM"
+    "fails to delete a recurrence that belongs to another classroom, DELETE, WRONG_CLASSROOM",
+    "fails to delete a soft-deleted recurrence, DELETE, SOFT_DELETED"
   })
   void scheduleLookup_failsWhenUnavailable(
       String displayName, String httpMethod, String scheduleState) throws Exception {
@@ -345,6 +348,10 @@ class ClassroomScheduleRecurrenceControllerIntegrationTest {
               case "MISSING" -> Optional.empty();
               case "WRONG_CLASSROOM" ->
                   Optional.of(classroomScheduleRecurrence(SCHEDULE_ID, OTHER_CLASSROOM_ID));
+              case "SOFT_DELETED" ->
+                  Optional.of(
+                      classroomScheduleRecurrence(SCHEDULE_ID, CLASSROOM_ID)
+                          .setDeletedDate(DELETED_AT));
               default -> throw new IllegalArgumentException("Unsupported state: " + scheduleState);
             });
 

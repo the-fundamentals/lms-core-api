@@ -114,7 +114,8 @@ public class ClassroomScheduleRecurrenceServiceImpl implements ClassroomSchedule
     }
   }
 
-  // Same classroom scoping as requireSessionInClassroom: missing or wrong classroom → 404
+  // Same classroom scoping as requireSessionInClassroom: missing, wrong classroom, or soft-deleted
+  // → 404. findById alone does not filter deleted_date.
   private ClassroomScheduleRecurrence requireRecurrenceInClassroom(
       UUID classroomId, UUID scheduleId) {
     ClassroomScheduleRecurrence recurrence =
@@ -123,7 +124,7 @@ public class ClassroomScheduleRecurrenceServiceImpl implements ClassroomSchedule
             .orElseThrow(
                 () -> ObjectNotFoundException.of(ClassroomScheduleRecurrence.class, scheduleId));
 
-    if (!classroomId.equals(recurrence.getClassroomId())) {
+    if (!classroomId.equals(recurrence.getClassroomId()) || recurrence.isDeleted()) {
       throw ObjectNotFoundException.of(ClassroomScheduleRecurrence.class, scheduleId);
     }
     return recurrence;
