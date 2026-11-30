@@ -6,8 +6,9 @@ import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomFixtu
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomMemberFixtures.MEMBER_ID;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import tech.sangdang.lmscoreapi.modules.management.dom.ClassroomSession;
 import tech.sangdang.lmscoreapi.modules.management.dom.ClassroomSessionAttendance;
@@ -27,7 +28,8 @@ public final class ClassroomSessionFixtures {
   public static final LocalTime END_TIME = LocalTime.of(10, 30, 0);
   public static final String START_TIME_VALUE = "09:00:00";
   public static final String END_TIME_VALUE = "10:30:00";
-  public static final LocalDateTime ATTENDANCE_DATE = LocalDateTime.of(2026, 7, 19, 9, 5, 0);
+  public static final OffsetDateTime ATTENDANCE_DATE =
+      OffsetDateTime.of(2026, 7, 19, 9, 5, 0, 0, ZoneOffset.UTC);
   public static final String SESSION_NAME = "Week 1 lecture";
   public static final String SESSION_DESCRIPTION =
       "Introduction to the course and classroom expectations";
