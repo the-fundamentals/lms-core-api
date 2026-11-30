@@ -1,8 +1,8 @@
 CREATE TABLE IF NOT EXISTS account_profile
 (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date       TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
     cognito_sub        VARCHAR(255) NOT NULL,
     email              VARCHAR(255) NOT NULL,
     first_name         VARCHAR(255) NOT NULL,
@@ -18,8 +18,8 @@ CREATE TABLE IF NOT EXISTS classroom
     name                       VARCHAR(255) NOT NULL,
     banner_key                 VARCHAR(255),
     number_of_members          INTEGER      NOT NULL DEFAULT 0,
-    created_date               TIMESTAMP             DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date         TIMESTAMP             DEFAULT CURRENT_TIMESTAMP,
+    created_date               TIMESTAMPTZ             DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date         TIMESTAMPTZ             DEFAULT CURRENT_TIMESTAMP,
     status                     VARCHAR(64)           DEFAULT 'ACTIVE',
     base_payment_plan_type     VARCHAR(32)  NOT NULL DEFAULT 'PER_SESSION',
     base_payment_plan_amount   BIGINT       NOT NULL DEFAULT 0
@@ -28,13 +28,13 @@ CREATE TABLE IF NOT EXISTS classroom
 CREATE TABLE IF NOT EXISTS classroom_member
 (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date       TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
     account_id         VARCHAR(64)  NOT NULL,
     classroom_id       UUID         NOT NULL,
     role               VARCHAR(32),
     status             VARCHAR(32)  NOT NULL,
-    removed_date       TIMESTAMP,
+    removed_date       TIMESTAMPTZ,
     -- Denormalized fields from account/identity service
     email              VARCHAR(255) NOT NULL,
     name               VARCHAR(255) NOT NULL,
@@ -47,13 +47,13 @@ CREATE TABLE IF NOT EXISTS classroom_member
 CREATE TABLE IF NOT EXISTS classroom_member_payment_plan
 (
     id                  UUID PRIMARY KEY     DEFAULT gen_random_uuid(),
-    created_date        TIMESTAMP            DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date  TIMESTAMP            DEFAULT CURRENT_TIMESTAMP,
+    created_date        TIMESTAMPTZ            DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date  TIMESTAMPTZ            DEFAULT CURRENT_TIMESTAMP,
     classroom_member_id UUID        NOT NULL,
     type                VARCHAR(32) NOT NULL DEFAULT 'PER_SESSION',
     amount              BIGINT      NOT NULL,
-    effective_from      TIMESTAMP   NOT NULL,
-    effective_to        TIMESTAMP,
+    effective_from      TIMESTAMPTZ   NOT NULL,
+    effective_to        TIMESTAMPTZ,
     from_classroom_base BOOLEAN     NOT NULL DEFAULT false,
 
     FOREIGN KEY (classroom_member_id) REFERENCES classroom_member (id)
@@ -67,9 +67,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS unique_current_payment_plan
 CREATE TABLE IF NOT EXISTS classroom_schedule_recurrence
 (
     id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date          TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date    TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    deleted_date          TIMESTAMP,
+    created_date          TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date    TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    deleted_date          TIMESTAMPTZ,
     frequency             VARCHAR(64) NOT NULL,
     by_day                VARCHAR(64) NOT NULL,
     recurrence_start_date DATE        NOT NULL,
@@ -86,8 +86,8 @@ CREATE TABLE IF NOT EXISTS classroom_schedule_recurrence
 CREATE TABLE IF NOT EXISTS classroom_session
 (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date       TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
     session_date       DATE NOT NULL,
     start_time         TIME NOT NULL,
     end_time           TIME NOT NULL,
@@ -113,11 +113,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS unique_generated_session_idx
 CREATE TABLE IF NOT EXISTS classroom_attendance
 (
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date        TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date  TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,
+    created_date        TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date  TIMESTAMPTZ        DEFAULT CURRENT_TIMESTAMP,
     session_id          UUID        NOT NULL,
     classroom_member_id UUID        NOT NULL,
-    attendance_date     TIMESTAMP,
+    attendance_date     TIMESTAMPTZ,
     status              VARCHAR(32) NOT NULL,
 
     FOREIGN KEY (session_id) REFERENCES classroom_session (id) ON DELETE CASCADE,
@@ -128,8 +128,8 @@ CREATE TABLE IF NOT EXISTS classroom_attendance
 CREATE TABLE IF NOT EXISTS storage_grants
 (
     id                 BIGSERIAL PRIMARY KEY,
-    created_date       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     owner_id           UUID,
     object_key         VARCHAR(255) NOT NULL,
     object_bucket      VARCHAR(255) NOT NULL,
@@ -141,8 +141,8 @@ CREATE TABLE IF NOT EXISTS storage_grants
 CREATE TABLE IF NOT EXISTS classroom_invoice
 (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date       TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ   DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ   DEFAULT CURRENT_TIMESTAMP,
     classroom_id       UUID        NOT NULL,
     member_id          UUID        NOT NULL,
     status             VARCHAR(64) NOT NULL,        -- DRAFT, APPROVED, COMPLETED, CANCELLED
@@ -155,8 +155,8 @@ CREATE TABLE IF NOT EXISTS classroom_invoice
     total_amount       BIGINT      NOT NULL CHECK (total_amount >= 0),
     note               TEXT,
 
-    approved_at        TIMESTAMP,
-    paid_at            TIMESTAMP,
+    approved_at        TIMESTAMPTZ,
+    paid_at            TIMESTAMPTZ,
     paid_amount        BIGINT,
     payment_method     VARCHAR(64),                 -- BANK, CASH, OTHER
     payment_reference  TEXT,
@@ -181,8 +181,8 @@ WHERE type = 'GENERATED' AND status <> 'CANCELLED';
 CREATE TABLE IF NOT EXISTS classroom_invoice_line
 (
     id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    created_date       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_modified_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_date       TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    last_modified_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     invoice_id         UUID        NOT NULL,
     kind               VARCHAR(64) NOT NULL, -- LESSON, OTHER
     description        TEXT        NOT NULL,

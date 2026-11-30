@@ -18,7 +18,8 @@ import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomSessi
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomSessionFixtures.classroomSessionAttendance;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -55,8 +56,10 @@ import tech.sangdang.lmscoreapi.modules.management.support.ClassroomMemberFixtur
 @DisplayName("Classroom invoice generation")
 class ClassroomInvoiceGenerationServiceImplTest {
 
-  private static final LocalDateTime WINDOW_START = LocalDateTime.of(2026, 9, 1, 0, 0);
-  private static final LocalDateTime WINDOW_END = LocalDateTime.of(2026, 10, 1, 0, 0);
+  private static final OffsetDateTime WINDOW_START =
+      OffsetDateTime.of(2026, 9, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+  private static final OffsetDateTime WINDOW_END =
+      OffsetDateTime.of(2026, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
   @Mock private ClassroomRepository classroomRepository;
   @Mock private ClassroomMemberRepository classroomMemberRepository;
@@ -186,7 +189,7 @@ class ClassroomInvoiceGenerationServiceImplTest {
   }
 
   private static ClassroomMemberPaymentPlan currentPlan(long amount) {
-    LocalDateTime now = LocalDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     return paymentPlan(PAYMENT_PLAN_ID, MEMBER_ID, now, null, now).setAmount(amount);
   }
 
@@ -199,7 +202,8 @@ class ClassroomInvoiceGenerationServiceImplTest {
                         SESSION_ID,
                         MEMBER_ID,
                         ClassroomSessionAttendanceStatus.ATTENDED)
-                    .setAttendanceDate(LocalDateTime.of(2026, 9, 1 + i * 7, 9, 0)))
+                    .setAttendanceDate(
+                        OffsetDateTime.of(2026, 9, 1 + i * 7, 9, 0, 0, 0, ZoneOffset.UTC)))
         .toList();
   }
 

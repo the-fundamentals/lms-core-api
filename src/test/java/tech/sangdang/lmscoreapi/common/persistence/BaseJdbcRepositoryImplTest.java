@@ -11,7 +11,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -336,13 +337,13 @@ class BaseJdbcRepositoryImplTest {
     }
 
     @Test
-    @DisplayName("binds typed LocalDateTime filters for range operators")
+    @DisplayName("binds typed OffsetDateTime filters for range operators")
     void query_localDateTimeFilter_passThrough() {
-      stubProperty("createdDate", LocalDateTime.class);
+      stubProperty("createdDate", OffsetDateTime.class);
       when(operations.streamAll(any(Query.class), eq(SampleEntity.class)))
           .thenReturn(Stream.empty());
 
-      LocalDateTime createdFrom = LocalDateTime.of(2026, 10, 1, 0, 0);
+      OffsetDateTime createdFrom = OffsetDateTime.of(2026, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
       BaseQuery baseQuery =
           BaseQuery.builder()
               .fetchFirst()

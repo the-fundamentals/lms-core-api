@@ -1,6 +1,7 @@
 package tech.sangdang.lmscoreapi.modules.management.app.impl;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -110,7 +111,7 @@ public class ClassroomMemberPaymentPlanServiceImpl implements ClassroomMemberPay
   /** Closes the member's open plan, if any, and inserts the next one at the same time. */
   private ClassroomMemberPaymentPlan replaceCurrent(
       UUID memberId, PaymentPlanType type, Long amount, boolean fromClassroomBase) {
-    LocalDateTime now = LocalDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     classroomMemberPaymentPlanRepository
         .findCurrent(memberId)
         .ifPresent(

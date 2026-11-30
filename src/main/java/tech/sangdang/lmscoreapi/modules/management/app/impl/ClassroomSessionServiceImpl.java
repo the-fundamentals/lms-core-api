@@ -1,7 +1,8 @@
 package tech.sangdang.lmscoreapi.modules.management.app.impl;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -218,11 +219,11 @@ public class ClassroomSessionServiceImpl implements ClassroomSessionService {
     }
 
     // insert attendance records
-    LocalDateTime now = LocalDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     List<ClassroomSessionAttendance> toInsert = new ArrayList<>(items.size());
     for (CreateClassroomSessionAttendanceCommand item : items) {
-      LocalDateTime attendanceDate =
-          item.getAttendanceDate() != null ? item.getAttendanceDate().toLocalDateTime() : now;
+      OffsetDateTime attendanceDate =
+          item.getAttendanceDate() != null ? item.getAttendanceDate() : now;
       toInsert.add(
           new ClassroomSessionAttendance()
               .setSessionId(session.getId())

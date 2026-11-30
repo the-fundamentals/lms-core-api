@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.management.app.useCase.InvoiceGeneration;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ public class ClassroomInvoiceGenerationServiceImpl implements ClassroomInvoiceGe
 
   @Override
   @Transactional
-  public void generateInvoices(LocalDateTime startDateTime, LocalDateTime endDateTime) {
+  public void generateInvoices(OffsetDateTime startDateTime, OffsetDateTime endDateTime) {
 
     // MVP: fetchAll caps at 10k rows — batch/page if a tenant can exceed that
     List<UUID> classroomIds =
@@ -121,8 +121,8 @@ public class ClassroomInvoiceGenerationServiceImpl implements ClassroomInvoiceGe
       @NonNull ClassroomMember member,
       @NonNull List<ClassroomSessionAttendance> attendances,
       ClassroomMemberPaymentPlan currentPaymentPlan,
-      @NonNull LocalDateTime startDateTime,
-      @NonNull LocalDateTime endDateTime) {
+      @NonNull OffsetDateTime startDateTime,
+      @NonNull OffsetDateTime endDateTime) {
     String description =
         String.format(
             "Attended dates: %s",

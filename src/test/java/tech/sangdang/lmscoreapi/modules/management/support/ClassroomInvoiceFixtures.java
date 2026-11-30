@@ -6,7 +6,8 @@ import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomFixtu
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomMemberFixtures.MEMBER_ID;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.UUID;
 import tech.sangdang.lmscoreapi.modules.management.dom.ClassroomInvoice;
@@ -20,7 +21,8 @@ public final class ClassroomInvoiceFixtures {
   public static final long PAID_AMOUNT = 1_200_000L;
   public static final String PAYMENT_REFERENCE = "TXN-12345";
   public static final String PAYMENT_NOTE = "Paid via bank transfer";
-  public static final LocalDateTime APPROVED_AT = LocalDateTime.of(2026, 10, 5, 0, 0);
+  public static final OffsetDateTime APPROVED_AT =
+      OffsetDateTime.of(2026, 10, 5, 0, 0, 0, 0, ZoneOffset.UTC);
 
   private ClassroomInvoiceFixtures() {}
 

@@ -1,8 +1,8 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,8 +28,8 @@ public class ClassroomSession {
   public static final String TABLE_NAME = "classroom_session";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
   private LocalDate sessionDate;
   private LocalTime startTime;
   private LocalTime endTime;

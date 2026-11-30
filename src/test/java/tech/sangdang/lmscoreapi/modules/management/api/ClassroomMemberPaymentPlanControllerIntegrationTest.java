@@ -21,7 +21,8 @@ import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomMembe
 import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomMemberPaymentPlanFixtures.paymentPlan;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -82,7 +83,7 @@ class ClassroomMemberPaymentPlanControllerIntegrationTest {
                   incoming.getClassroomMemberId(),
                   incoming.getEffectiveFrom(),
                   incoming.getEffectiveTo(),
-                  LocalDateTime.now());
+                  OffsetDateTime.now(ZoneOffset.UTC));
             });
 
     mockMvc
@@ -159,7 +160,7 @@ class ClassroomMemberPaymentPlanControllerIntegrationTest {
   @Test
   @DisplayName("replaces the member's current payment plan when creating a new one")
   void createClassroomMemberPaymentPlan_replacesCurrent_returns201() throws Exception {
-    LocalDateTime existingFrom = LocalDateTime.now().minusSeconds(60);
+    OffsetDateTime existingFrom = OffsetDateTime.now(ZoneOffset.UTC).minusSeconds(60);
     ClassroomMemberPaymentPlan existing =
         paymentPlan(PREVIOUS_PAYMENT_PLAN_ID, MEMBER_ID, existingFrom, null, existingFrom);
 
@@ -177,7 +178,7 @@ class ClassroomMemberPaymentPlanControllerIntegrationTest {
                   incoming.getClassroomMemberId(),
                   incoming.getEffectiveFrom(),
                   incoming.getEffectiveTo(),
-                  LocalDateTime.now());
+                  OffsetDateTime.now(ZoneOffset.UTC));
             });
 
     mockMvc
@@ -232,8 +233,8 @@ class ClassroomMemberPaymentPlanControllerIntegrationTest {
   @Test
   @DisplayName("lists payment plans with the current plan first")
   void getClassroomMemberPaymentPlans_returns200() throws Exception {
-    LocalDateTime previousFrom = LocalDateTime.now().minus(Duration.ofDays(1));
-    LocalDateTime currentFrom = LocalDateTime.now();
+    OffsetDateTime previousFrom = OffsetDateTime.now(ZoneOffset.UTC).minus(Duration.ofDays(1));
+    OffsetDateTime currentFrom = OffsetDateTime.now(ZoneOffset.UTC);
     ClassroomMemberPaymentPlan current =
         paymentPlan(PAYMENT_PLAN_ID, MEMBER_ID, currentFrom, null, currentFrom);
     ClassroomMemberPaymentPlan previous =
@@ -305,7 +306,7 @@ class ClassroomMemberPaymentPlanControllerIntegrationTest {
   @DisplayName("fails to get a payment plan that belongs to another member")
   void getClassroomMemberPaymentPlanById_wrongMember_returns404() throws Exception {
     UUID otherMemberId = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
-    LocalDateTime now = LocalDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
     ClassroomMemberPaymentPlan plan = paymentPlan(PAYMENT_PLAN_ID, otherMemberId, now, null, now);
 
     when(classroomMemberRepository.findById(MEMBER_ID)).thenReturn(Optional.of(classroomMember()));

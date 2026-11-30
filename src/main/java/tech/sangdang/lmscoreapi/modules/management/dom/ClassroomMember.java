@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,13 +24,13 @@ public class ClassroomMember {
   public static final String TABLE_NAME = "classroom_member";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
   private String accountId;
   private UUID classroomId;
   private ClassroomMemberRole role;
   private ClassroomMemberStatus status;
-  private LocalDateTime removedDate;
+  private OffsetDateTime removedDate;
 
   /** Denormalized field — sourced from account/identity service (via account profile cache). */
   private String email;

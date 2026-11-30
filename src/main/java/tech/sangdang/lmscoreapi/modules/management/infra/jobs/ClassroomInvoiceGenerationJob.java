@@ -1,6 +1,8 @@
 package tech.sangdang.lmscoreapi.modules.management.infra.jobs;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,8 +20,8 @@ public class ClassroomInvoiceGenerationJob {
    *
    * <ul>
    *   <li>Cron {@code app.modules.management.invoice-generation-cron}, default {@code 0 0 0 1 * *}.
-   *   <li>Window is day 1 of the previous month through day 1 of this month, at the run's clock
-   *       time. The service includes both ends ({@code >=} start, {@code <=} end).
+   *   <li>Window is day 1 of the previous month through day 1 of this month, truncated to UTC
+   *       midnight. The service includes both ends ({@code >=} start, {@code <=} end).
    *   <li>Loads active classrooms ({@code ACTIVE} and {@code isActive}), then their active {@code
    *       STUDENT} members. Classrooms, members, and attendances each use {@code fetchAll} (max
    *       10k). No active classrooms or students: logs and returns.
@@ -36,10 +38,12 @@ public class ClassroomInvoiceGenerationJob {
    */
   @Scheduled(cron = "${app.modules.management.invoice-generation-cron:0 0 0 1 * *}")
   public void generateInvoices() {
-    LocalDateTime now = LocalDateTime.now();
-    // [first day of previous month, first day of this month] — end is inclusive in the service
-    LocalDateTime previousMonthStart = now.minusMonths(1).withDayOfMonth(1);
-    LocalDateTime previousMonthEnd = now.with(TemporalAdjusters.firstDayOfMonth());
+    // UTC calendar month for now; switch to Asia/Ho_Chi_Minh when business-zone crons land.
+    OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+    OffsetDateTime previousMonthStart =
+        now.minusMonths(1).withDayOfMonth(1).truncatedTo(ChronoUnit.DAYS);
+    OffsetDateTime previousMonthEnd =
+        now.with(TemporalAdjusters.firstDayOfMonth()).truncatedTo(ChronoUnit.DAYS);
     classroomInvoiceGenerationService.generateInvoices(previousMonthStart, previousMonthEnd);
   }
 }

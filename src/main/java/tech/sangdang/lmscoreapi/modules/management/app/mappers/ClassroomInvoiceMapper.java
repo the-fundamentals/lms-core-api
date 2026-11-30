@@ -1,8 +1,5 @@
 package tech.sangdang.lmscoreapi.modules.management.app.mappers;
 
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import org.mapstruct.Mapper;
 import tech.sangdang.lmscoreapi.common.querying.QueryMapper;
 import tech.sangdang.lmscoreapi.generated.model.ClassroomInvoiceFilter;
@@ -17,8 +14,4 @@ public interface ClassroomInvoiceMapper extends QueryMapper<ClassroomInvoiceFilt
   ClassroomInvoiceResponse toResponse(ClassroomInvoice invoice);
 
   ClassroomInvoiceLineResponse toLineResponse(ClassroomInvoiceLine line);
-
-  default OffsetDateTime map(LocalDateTime value) {
-    return value == null ? null : value.atOffset(ZoneOffset.UTC);
-  }
 }

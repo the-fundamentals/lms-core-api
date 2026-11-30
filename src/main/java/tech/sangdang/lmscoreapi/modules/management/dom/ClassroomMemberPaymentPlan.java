@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,15 +24,15 @@ public class ClassroomMemberPaymentPlan {
   public static final String TABLE_NAME = "classroom_member_payment_plan";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
   private UUID classroomMemberId;
   private PaymentPlanType type;
   private Long amount;
-  private LocalDateTime effectiveFrom;
+  private OffsetDateTime effectiveFrom;
 
   /** Null while this is the member's current plan. */
-  private LocalDateTime effectiveTo;
+  private OffsetDateTime effectiveTo;
 
   /** True when this row was copied from the classroom base and should follow later base changes. */
   private boolean fromClassroomBase;

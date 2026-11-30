@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.common.querying;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -74,7 +74,7 @@ public class BaseQuery {
       return addFilterValue(field, operator, value.name());
     }
 
-    public Builder addFilter(String field, String operator, LocalDateTime value) {
+    public Builder addFilter(String field, String operator, OffsetDateTime value) {
       return addFilterValue(field, operator, value);
     }
 

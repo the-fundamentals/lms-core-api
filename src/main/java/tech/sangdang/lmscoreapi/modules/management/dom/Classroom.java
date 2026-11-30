@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,8 +24,8 @@ public class Classroom {
   public static final String TABLE_NAME = "classroom";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
   private String name;
   private String bannerKey;
   private Integer numberOfMembers;

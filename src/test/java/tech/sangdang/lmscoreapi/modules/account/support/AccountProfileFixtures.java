@@ -1,6 +1,7 @@
 package tech.sangdang.lmscoreapi.modules.account.support;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import tech.sangdang.lmscoreapi.modules.account.dom.AccountProfile;
 
@@ -13,8 +14,10 @@ public final class AccountProfileFixtures {
   public static final String LAST_NAME = "Doe";
   public static final String AVATAR_KEY = "public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8";
   public static final String NEW_AVATAR_KEY = "public/540ba3e4-8026-45e9-9834-54aa0eb1a17a";
-  public static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 7, 14, 0, 0, 0);
-  public static final LocalDateTime MODIFIED_AT = LocalDateTime.of(2026, 7, 14, 0, 0, 0);
+  public static final OffsetDateTime CREATED_AT =
+      OffsetDateTime.of(2026, 7, 14, 0, 0, 0, 0, ZoneOffset.UTC);
+  public static final OffsetDateTime MODIFIED_AT =
+      OffsetDateTime.of(2026, 7, 14, 0, 0, 0, 0, ZoneOffset.UTC);
 
   private AccountProfileFixtures() {}
 

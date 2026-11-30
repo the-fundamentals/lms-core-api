@@ -1,6 +1,7 @@
 package tech.sangdang.lmscoreapi.modules.management.app.impl;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -153,7 +154,7 @@ public class ClassroomMemberServiceImpl implements ClassroomMemberService {
         .setClassroomMemberId(member.getId())
         .setType(classroom.getBasePaymentPlanType())
         .setAmount(classroom.getBasePaymentPlanAmount())
-        .setEffectiveFrom(LocalDateTime.now())
+        .setEffectiveFrom(OffsetDateTime.now(ZoneOffset.UTC))
         .setEffectiveTo(null)
         .setFromClassroomBase(true);
   }
@@ -171,7 +172,7 @@ public class ClassroomMemberServiceImpl implements ClassroomMemberService {
     }
 
     member.setStatus(ClassroomMemberStatus.REMOVED);
-    member.setRemovedDate(LocalDateTime.now());
+    member.setRemovedDate(OffsetDateTime.now(ZoneOffset.UTC));
     classroomMemberRepository.update(member);
     classroomRecordService.adjustNumberOfMembers(classroomId, -1);
   }

@@ -1,7 +1,8 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -32,8 +33,8 @@ public class ClassroomInvoice {
   public static final String TABLE_NAME = "classroom_invoice";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
 
   /** FK to {@code classroom.id} (column {@code classroom_id}). */
   private UUID classroomId;
@@ -58,8 +59,8 @@ public class ClassroomInvoice {
 
   private Long totalAmount;
   private String note;
-  private LocalDateTime approvedAt;
-  private LocalDateTime paidAt;
+  private OffsetDateTime approvedAt;
+  private OffsetDateTime paidAt;
   private Long paidAmount;
   private ClassroomInvoicePaymentMethod paymentMethod;
   private String paymentReference;
@@ -159,7 +160,7 @@ public class ClassroomInvoice {
   public void approve() {
     requireCanBeApproved();
     status = ClassroomInvoiceStatus.APPROVED;
-    approvedAt = LocalDateTime.now();
+    approvedAt = OffsetDateTime.now(ZoneOffset.UTC);
   }
 
   public boolean canBeApproved() {
@@ -183,7 +184,7 @@ public class ClassroomInvoice {
       String paymentNote) {
     requireCanBeCompleted();
     this.status = ClassroomInvoiceStatus.COMPLETED;
-    this.paidAt = LocalDateTime.now();
+    this.paidAt = OffsetDateTime.now(ZoneOffset.UTC);
     this.paymentReference = paymentReference;
     this.paymentNote = paymentNote;
     this.paidAmount = paidAmount;

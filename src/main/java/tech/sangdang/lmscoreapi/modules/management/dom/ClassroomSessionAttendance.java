@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.management.dom;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,11 +24,11 @@ public class ClassroomSessionAttendance {
   public static final String TABLE_NAME = "classroom_attendance";
 
   private @Id UUID id;
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
   private UUID sessionId;
   private UUID classroomMemberId;
-  private LocalDateTime attendanceDate;
+  private OffsetDateTime attendanceDate;
   private ClassroomSessionAttendanceStatus status;
 
   public boolean hasAttended() {
