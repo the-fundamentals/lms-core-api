@@ -141,10 +141,11 @@ jobs:
                 "mv /etc/lms/app.env.tmp /etc/lms/app.env",
                 "trap \"docker logout ghcr.io\" EXIT",
                 "echo \($tok) | docker login ghcr.io -u \($usr) --password-stdin",
-                "docker pull \($img)",
                 "docker stop api 2>/dev/null || true",
                 "docker rm api 2>/dev/null || true",
-                "docker run -d --rm --name api -p 80:8080 --env-file /etc/lms/app.env \($img)",
+                "docker image prune -af",
+                "docker pull \($img)",
+                "docker run -d --rm --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env \($img)",
                 "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')
