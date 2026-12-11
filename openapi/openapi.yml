@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LMS Core API
-  version: 0.2.14
+  version: 0.2.15
   description: Core API for the Learning Management System. Management endpoints under `/admin/**` require the ADMIN role. Authenticated self-service endpoints live under `/private/**`.
   contact:
     name: Sang Dang
@@ -25,19 +25,13 @@ tags:
     description: Admin-only classroom session and attendance management (`/admin/classrooms/.../sessions` and member attendance history)
   - name: Storage
     description: >
-      Authenticated file upload (`POST /private/storage`). Files always go to a temporary
-      **landing zone** first. For public files (`isPublic: true`), the returned `objectKey`
-      (`public/{uuid}`) stays in the landing zone until a domain write submits it
-      (profile `avatarKey`, classroom `bannerKey`). That write copies the object to the
-      permanent public store and best-effort deletes it from the landing zone.
+      Authenticated file upload (`POST /private/storage`). Files always go to a temporary **landing zone** first. For public files (`isPublic: true`), the returned `objectKey` (`public/{uuid}`) stays in the landing zone until a domain write submits it (profile `avatarKey`, classroom `bannerKey`). That write copies the object to the permanent public store and best-effort deletes it from the landing zone.
   - name: _Test
     description: >
       Test endpoints
-
   - name: _Dev
     description: >
       Developer endpoints. Registered only on Spring profiles `local` and `test`. Not for production.
-
 security:
   - cognitoOAuth:
       - openid
@@ -73,7 +67,6 @@ paths:
       summary: Get the current user's account profile
       description: >
         Returns the account profile for the authenticated Cognito user (JWT `sub`). When no profile row exists yet, responds with `ACCOUNT_PROFILE_NOT_FOUND` so the client can onboard.
-
       responses:
         "200":
           description: Account profile found
@@ -99,16 +92,9 @@ paths:
       operationId: updateMyAccountProfile
       summary: Update the current user's account profile
       description: >
-        Upserts the account profile for the authenticated user (JWT `sub`). Request body
-        updates `firstName`, `lastName`, and `avatarKey`. Email is taken from the Cognito
-        ID token supplied in `X-ID-Token` (must be `token_use=id` and the same `sub` as the
-        access token). Creates the profile when none exists yet (onboarding).
+        Upserts the account profile for the authenticated user (JWT `sub`). Request body updates `firstName`, `lastName`, and `avatarKey`. Email is taken from the Cognito ID token supplied in `X-ID-Token` (must be `token_use=id` and the same `sub` as the access token). Creates the profile when none exists yet (onboarding).
 
-        `avatarKey` must be a public landing-zone key from `POST /private/storage` with
-        `isPublic: true`. On success the server confirms the upload: copies the object from
-        the landing zone to the permanent public store (idempotent if already there), then
-        best-effort deletes the landing-zone copy.
-
+        `avatarKey` must be a public landing-zone key from `POST /private/storage` with `isPublic: true`. On success the server confirms the upload: copies the object from the landing zone to the permanent public store (idempotent if already there), then best-effort deletes the landing-zone copy.
       parameters:
         - $ref: "#/components/parameters/IdToken"
       requestBody:
@@ -127,7 +113,6 @@ paths:
         "401":
           description: >
             Missing/invalid access token, or missing/invalid `X-ID-Token` (`INVALID_ID_TOKEN`)
-
           content:
             application/json:
               schema:
@@ -139,14 +124,9 @@ paths:
       operationId: createClassroom
       summary: Create a classroom
       description: >
-        Creates a new classroom and returns it. Base payment plan defaults to PER_SESSION,
-        amount 0 (free) when omitted.
+        Creates a new classroom and returns it. Base payment plan defaults to PER_SESSION, amount 0 (free) when omitted.
 
-        When `bannerKey` is present it must be a public landing-zone key from
-        `POST /private/storage` with `isPublic: true`. Create confirms that upload: copies
-        the object from the landing zone to the permanent public store (idempotent if already
-        there), then best-effort deletes the landing-zone copy. Omitting `bannerKey` skips
-        storage confirmation.
+        When `bannerKey` is present it must be a public landing-zone key from `POST /private/storage` with `isPublic: true`. Create confirms that upload: copies the object from the landing zone to the permanent public store (idempotent if already there), then best-effort deletes the landing-zone copy. Omitting `bannerKey` skips storage confirmation.
       requestBody:
         required: true
         content:
@@ -216,11 +196,7 @@ paths:
       description: >
         Updates an existing classroom and returns the updated resource.
 
-        When `bannerKey` is present it must be a public landing-zone key from
-        `POST /private/storage` with `isPublic: true`. Update confirms that upload: copies
-        the object from the landing zone to the permanent public store (idempotent if already
-        there), then best-effort deletes the landing-zone copy. Omitting `bannerKey` leaves
-        the existing banner and skips storage confirmation.
+        When `bannerKey` is present it must be a public landing-zone key from `POST /private/storage` with `isPublic: true`. Update confirms that upload: copies the object from the landing zone to the permanent public store (idempotent if already there), then best-effort deletes the landing-zone copy. Omitting `bannerKey` leaves the existing banner and skips storage confirmation.
       parameters:
         - $ref: "#/components/parameters/ClassroomId"
       requestBody:
@@ -255,12 +231,7 @@ paths:
       operationId: setClassroomBasePaymentPlan
       summary: Set the classroom base payment plan
       description: >
-        Sets the classroom base payment plan. Omitted type defaults to PER_SESSION. When type or
-        amount changes, each ACTIVE STUDENT whose
-        current plan was copied from the classroom base is closed and replaced with the new base.
-        REMOVED members, teachers, individual plans, and students with no current plan are left
-        unchanged. An unchanged base does not rewrite member plans.
-
+        Sets the classroom base payment plan. Omitted type defaults to PER_SESSION. When type or amount changes, each ACTIVE STUDENT whose current plan was copied from the classroom base is closed and replaced with the new base. REMOVED members, teachers, individual plans, and students with no current plan are left unchanged. An unchanged base does not rewrite member plans.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -290,7 +261,6 @@ paths:
       summary: Get all classroom members
       description: >
         Returns every member of the classroom in one response, not paginated.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       responses:
@@ -313,7 +283,6 @@ paths:
       summary: Add members to a classroom
       description: >
         Creates classroom memberships, reactivates previously removed members, or updates the role of already active members. Up to 30 members may be submitted in one request. Account profiles and existing memberships are loaded in batch.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -349,7 +318,6 @@ paths:
       summary: Get current payment plans for a classroom
       description: >
         Returns each member's current payment plan (`effectiveTo` null) for the classroom, not paginated. Replaced plans are omitted. Members with no current plan are omitted. Newest `effectiveFrom` first.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       responses:
@@ -392,7 +360,6 @@ paths:
       summary: Get payment plans for a classroom member
       description: >
         Returns every payment plan for the member, not paginated. The current plan (`effectiveTo` null, if any) is first, then remaining plans by `effectiveFrom` descending. An empty list means the member has no paid plan.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/MemberId"
@@ -416,7 +383,6 @@ paths:
       summary: Create a payment plan for a classroom member
       description: >
         Inserts a new current payment plan effective immediately. Any existing current plan for the member is closed (`effectiveTo` set) in the same transaction. Does not support future-dated plans. Plans are immutable after create; updates are not allowed.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/MemberId"
@@ -452,7 +418,6 @@ paths:
       operationId: getClassroomMemberPaymentPlanById
       summary: Get a classroom member payment plan by id
       description: Returns a single payment plan for the member by its identifier.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/MemberId"
@@ -477,11 +442,7 @@ paths:
       operationId: createClassroomInvoiceAdhoc
       summary: Create an adhoc classroom invoice
       description: >
-        Creates a DRAFT invoice of type ADHOC for a member of the classroom.
-        Period is left unset. Line totals and the invoice total are computed by the server
-        (`finalAmount = unitPrice * quantity`). At least one line is required.
-        The member must belong to the path classroom.
-
+        Creates a DRAFT invoice of type ADHOC for a member of the classroom. Period is left unset. Line totals and the invoice total are computed by the server (`finalAmount = unitPrice * quantity`). At least one line is required. The member must belong to the path classroom.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -510,10 +471,7 @@ paths:
       operationId: queryClassroomInvoices
       summary: Query invoices for a classroom
       description: >
-        Query invoices belonging to a classroom. Always scoped to the path `classroomId` in
-        addition to the filter. Use `memberId` in filters to narrow to one member.
-        Pagination and sorting follow the same pattern as other query endpoints.
-
+        Query invoices belonging to a classroom. Always scoped to the path `classroomId` in addition to the filter. Use `memberId` in filters to narrow to one member. Pagination and sorting follow the same pattern as other query endpoints.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -564,11 +522,7 @@ paths:
       operationId: updateClassroomInvoice
       summary: Update a draft classroom invoice
       description: >
-        Replaces all lines on a DRAFT invoice and recomputes line and invoice totals on the server.
-        Optional note: omitted leaves the existing note unchanged. Member, type, period, payment
-        fields, and status are unchanged. APPROVED, COMPLETED, and CANCELLED invoices are rejected.
-        Applies to both ADHOC and GENERATED drafts. Line ids are not accepted; lines are replaced.
-
+        Replaces all lines on a DRAFT invoice and recomputes line and invoice totals on the server. Optional note: omitted leaves the existing note unchanged. Member, type, period, payment fields, and status are unchanged. APPROVED, COMPLETED, and CANCELLED invoices are rejected. Applies to both ADHOC and GENERATED drafts. Line ids are not accepted; lines are replaced.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/InvoiceId"
@@ -605,7 +559,6 @@ paths:
       summary: Approve a classroom invoice
       description: >
         Moves the invoice status from DRAFT to APPROVED. Non-DRAFT invoices are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/InvoiceId"
@@ -635,9 +588,7 @@ paths:
       operationId: completeClassroomInvoice
       summary: Complete a classroom invoice
       description: >
-        Moves the invoice status from APPROVED to COMPLETED and records payment.
-        Sets paidAt on the server. Non-APPROVED invoices are rejected.
-
+        Moves the invoice status from APPROVED to COMPLETED and records payment. Sets paidAt on the server. Non-APPROVED invoices are rejected.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/InvoiceId"
@@ -673,9 +624,7 @@ paths:
       operationId: cancelClassroomInvoice
       summary: Cancel a classroom invoice
       description: >
-        Moves the invoice status from DRAFT or APPROVED to CANCELLED.
-        COMPLETED and CANCELLED invoices are rejected.
-
+        Moves the invoice status from DRAFT or APPROVED to CANCELLED. COMPLETED and CANCELLED invoices are rejected.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/InvoiceId"
@@ -706,7 +655,6 @@ paths:
       summary: Get classroom session attendances for a member
       description: >
         Query a classroom member's session attendance history. Use `attendanceDate` filters (for example `gte` / `lte`) to limit the range, and `status` (for example `ATTENDED`) to see sessions the member joined. Pagination and sorting follow the same pattern as other query endpoints.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/MemberId"
@@ -737,7 +685,6 @@ paths:
       summary: Create an adhoc classroom session
       description: >
         Creates an adhoc session for a classroom. Status is always OPEN and type is always ADHOC.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -822,12 +769,7 @@ paths:
       operationId: updateClassroomSession
       summary: Update a classroom session
       description: >
-        Updates the display name and description of an OPEN classroom session.
-        For ADHOC sessions, sessionDate, startTime, and endTime may also be changed.
-        SCHEDULE sessions reject date/time changes (change the recurrence instead).
-        COMPLETED and CANCELLED sessions are rejected. Omitted name or description
-        clears that field. Omitted date/time fields leave the current values.
-
+        Updates the display name and description of an OPEN classroom session. For ADHOC sessions, sessionDate, startTime, and endTime may also be changed. SCHEDULE sessions reject date/time changes (change the recurrence instead). COMPLETED and CANCELLED sessions are rejected. Omitted name or description clears that field. Omitted date/time fields leave the current values.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -846,8 +788,7 @@ paths:
                 $ref: "#/components/schemas/ClassroomSessionResponse"
         "400":
           description: >
-            Invalid update command, session is not OPEN, or date/time change on a
-            SCHEDULE session
+            Invalid update command, session is not OPEN, or date/time change on a SCHEDULE session
           content:
             application/json:
               schema:
@@ -866,7 +807,6 @@ paths:
       summary: Complete a classroom session
       description: >
         Moves the session status from OPEN to COMPLETED. COMPLETED and CANCELLED sessions are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -897,7 +837,6 @@ paths:
       summary: Cancel a classroom session
       description: >
         Moves the session status from OPEN to CANCELLED. COMPLETED and CANCELLED sessions are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -950,7 +889,6 @@ paths:
       summary: Create classroom session attendances
       description: >
         Records attendance for up to 30 classroom members in a session. Duplicate classroom member ids in the request are rejected. If any member already has attendance for the session, the entire request fails. Session must be OPEN; COMPLETED and CANCELLED are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -993,7 +931,6 @@ paths:
       summary: Update a classroom session attendance
       description: >
         Updates only the attendance status (present or absent) for an existing classroom session attendance record. Session must be OPEN; COMPLETED and CANCELLED are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -1030,7 +967,6 @@ paths:
       summary: Delete a classroom session attendance
       description: >
         Hard-deletes a classroom session attendance record. Session must be OPEN; COMPLETED and CANCELLED are rejected.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/SessionId"
@@ -1057,22 +993,15 @@ paths:
       operationId: uploadToStorage
       summary: Get presigned URLs for landing-zone upload
       description: >
-        Issues presigned URLs that target the temporary **landing zone** bucket. Nothing is
-        written to the permanent public store by this call.
+        Issues presigned URLs that target the temporary **landing zone** bucket. Nothing is written to the permanent public store by this call.
 
-        **Public file client flow**
-        1. Call with `isPublic: true`. Response `objectKey` is `public/{uuid}`.
-        2. HTTP PUT the file bytes to `uploadUrl` (landing zone; expires in 5 minutes).
-        3. Optionally GET `downloadUrl` to preview from the landing zone (expires in 15 minutes).
-        4. Submit that `objectKey` on a domain write (`avatarKey` on profile update,
+        **Public file client flow** 1. Call with `isPublic: true`. Response `objectKey` is `public/{uuid}`. 2. HTTP PUT the file bytes to `uploadUrl` (landing zone; expires in 5 minutes). 3. Optionally GET `downloadUrl` to preview from the landing zone (expires in 15 minutes). 4. Submit that `objectKey` on a domain write (`avatarKey` on profile update,
            `bannerKey` on classroom create/update). The server then confirms: copy landing
            zone → permanent public store (same key), then best-effort delete from the landing
            zone. Confirm is idempotent when the object is already in the public store; missing
            landing-zone object yields not found.
 
-        Private uploads (`isPublic: false` or omitted body) return `private/{uuid}` keys still
-        aimed at the landing zone; permanent private transfer is not exposed on production
-        domain writes yet.
+        Private uploads (`isPublic: false` or omitted body) return `private/{uuid}` keys still aimed at the landing zone; permanent private transfer is not exposed on production domain writes yet.
       requestBody:
         required: false
         content:
@@ -1082,8 +1011,7 @@ paths:
       responses:
         "200":
           description: >
-            Presigned landing-zone URLs and the assigned `objectKey`. PUT to `uploadUrl`, then
-            submit the key on a domain write to move public objects into the permanent store.
+            Presigned landing-zone URLs and the assigned `objectKey`. PUT to `uploadUrl`, then submit the key on a domain write to move public objects into the permanent store.
           content:
             application/json:
               schema:
@@ -1095,13 +1023,7 @@ paths:
       operationId: confirmPublicFileUpload
       summary: Confirm a public file upload (local only)
       description: >
-        Same transfer used by domain writes that accept a public `objectKey` (`avatarKey`,
-        `bannerKey`): validates the key starts with `public/`, copies landing zone → permanent
-        public store (no-op if already in the public store), then best-effort deletes the
-        landing-zone object. Local/test profile only — registered when Spring profile `local`
-        or `test` is active. Production clients should not call this; submit the key via the
-        relevant domain endpoint instead.
-
+        Same transfer used by domain writes that accept a public `objectKey` (`avatarKey`, `bannerKey`): validates the key starts with `public/`, copies landing zone → permanent public store (no-op if already in the public store), then best-effort deletes the landing-zone object. Local/test profile only — registered when Spring profile `local` or `test` is active. Production clients should not call this; submit the key via the relevant domain endpoint instead.
       security: []
       requestBody:
         required: true
@@ -1141,7 +1063,6 @@ paths:
       summary: Confirm a private file upload (local only)
       description: >
         Moves an object from the landing zone to the permanent store and records a storage grant for the owner. Local profile only — this endpoint is registered only when the Spring profile `local` is active.
-
       security: []
       requestBody:
         required: true
@@ -1226,7 +1147,6 @@ paths:
       summary: Generate classroom sessions for the month after runDate
       description: >
         Triggers the same work as the 7th-of-month job: inserts OPEN/SCHEDULE sessions for active classrooms whose recurrences overlap the calendar month after `runDate` (first day through last day, inclusive). Existing generated rows for the same classroom, recurrence, and date are skipped. Local and test profiles only.
-
       security: []
       requestBody:
         required: true
@@ -1244,12 +1164,7 @@ paths:
       operationId: generateClassroomInvoices
       summary: Generate classroom invoices for a date-time window
       description: >
-        Triggers the same work as the monthly invoice job for an explicit attendance window.
-        Creates GENERATED draft invoices for active STUDENT members (including zero attendances).
-        Unit price comes from the member's current payment plan (`effectiveTo` null); 0 if none.
-        Does not use the plan that was effective on each attendance date (deferred).
-        Existing GENERATED invoices for the same member/period are skipped. Local and test profiles only.
-
+        Triggers the same work as the monthly invoice job for an explicit attendance window. Creates GENERATED draft invoices for active STUDENT members (including zero attendances). Unit price comes from the member's current payment plan (`effectiveTo` null); 0 if none. Does not use the plan that was effective on each attendance date (deferred). Existing GENERATED invoices for the same member/period are skipped. Local and test profiles only.
       security: []
       requestBody:
         required: true
@@ -1289,7 +1204,6 @@ paths:
       summary: Create classroom schedule recurrences for one or more weekdays
       description: >
         Creates one schedule recurrence row per weekday in `byDays`, sharing the same frequency, date range, times, and optional name/description. Returns all created rows.
-
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
       requestBody:
@@ -1346,12 +1260,7 @@ paths:
       operationId: deleteClassroomScheduleRecurrence
       summary: Truncate a classroom schedule recurrence
       description: >
-        Truncates the recurrence from `cutoffDate` onward by setting `recurUntil` to the day
-        before `cutoffDate`. When `recurUntil` is already set, `cutoffDate` must shorten it
-        (`cutoffDate` on or before the current `recurUntil`); otherwise 400. Cancels OPEN
-        sessions generated by this recurrence with `sessionDate >= cutoffDate`
-        (`cancelCause` = REMOVED_FROM_SERIES). COMPLETED, already CANCELLED, and OPEN sessions
-        before the cutoff are unchanged. Does not soft-delete the recurrence row.
+        Truncates the recurrence from `cutoffDate` onward by setting `recurUntil` to the day before `cutoffDate`. When `recurUntil` is already set, `cutoffDate` must shorten it (`cutoffDate` on or before the current `recurUntil`); otherwise 400. Cancels OPEN sessions generated by this recurrence with `sessionDate >= cutoffDate` (`cancelCause` = REMOVED_FROM_SERIES). COMPLETED, already CANCELLED, and OPEN sessions before the cutoff are unchanged. Does not soft-delete the recurrence row.
       parameters:
         - $ref: "#/components/parameters/ClassroomIdPath"
         - $ref: "#/components/parameters/ScheduleId"
@@ -1382,7 +1291,6 @@ components:
       type: oauth2
       description: >
         Cognito Hosted UI (authorization code + PKCE). Click Authorize in Swagger UI to open the Cognito login page. OAuth URLs are injected at runtime from COGNITO_DOMAIN (or COGNITO_AUTHORIZATION_URI / COGNITO_TOKEN_URI) — see application.yml under app.cognito. Client id comes from COGNITO_APP_CLIENT_ID. Cognito must allowlist http://localhost:8080/swagger-ui/oauth2-redirect.html (or your API origin) as a callback URL.
-
       flows:
         authorizationCode:
           # Replaced at serve time by OpenApiSpecController from app.cognito settings.
@@ -1398,7 +1306,6 @@ components:
       bearerFormat: JWT
       description: >
         Paste a Cognito JWT access token manually (alternative to Hosted UI login). Admin endpoints require the ADMIN Cognito group.
-
   parameters:
     ClassroomId:
       name: id
@@ -1492,24 +1399,19 @@ components:
     UploadToStorageCommand:
       type: object
       description: >
-        Requests presigned URLs for uploading into the landing zone. Public vs private only
-        chooses the `objectKey` prefix; both still target the landing zone until a later
-        confirm/transfer.
+        Requests presigned URLs for uploading into the landing zone. Public vs private only chooses the `objectKey` prefix; both still target the landing zone until a later confirm/transfer.
       additionalProperties: false
       properties:
         isPublic:
           type: boolean
           default: false
           description: >
-            When true, assigns a `public/{uuid}` key intended for the permanent public store
-            after a domain write submits that key. When false or omitted, assigns
-            `private/{uuid}`. Does not upload to the permanent public store by itself.
+            When true, assigns a `public/{uuid}` key intended for the permanent public store after a domain write submits that key. When false or omitted, assigns `private/{uuid}`. Does not upload to the permanent public store by itself.
           example: true
     UploadToStorageResponse:
       type: object
       description: >
-        Presigned landing-zone URLs and the assigned object key. The file is not in the
-        permanent public store until a domain write confirms a public key.
+        Presigned landing-zone URLs and the assigned object key. The file is not in the permanent public store until a domain write confirms a public key.
       additionalProperties: false
       required:
         - uploadUrl
@@ -1519,21 +1421,17 @@ components:
           type: string
           example: http://localhost:8080/upload
           description: >
-            Presigned PUT URL for the landing zone (expires in 5 minutes). Upload file bytes
-            here before submitting the `objectKey` on a domain write.
+            Presigned PUT URL for the landing zone (expires in 5 minutes). Upload file bytes here before submitting the `objectKey` on a domain write.
         downloadUrl:
           type: string
           example: http://localhost:8080/download
           description: >
-            Presigned GET URL for the same landing-zone object (expires in 15 minutes). Useful
-            for preview before confirm/transfer.
+            Presigned GET URL for the same landing-zone object (expires in 15 minutes). Useful for preview before confirm/transfer.
         objectKey:
           type: string
           example: public/540ba3e4-8026-45e9-9834-54aa0eb1a17a
           description: >
-            Assigned storage key (`public/{uuid}` or `private/{uuid}`). For public files, pass
-            this value as `avatarKey` / `bannerKey` (etc.) on the domain write that should
-            move the object from the landing zone into the permanent public store.
+            Assigned storage key (`public/{uuid}` or `private/{uuid}`). For public files, pass this value as `avatarKey` / `bannerKey` (etc.) on the domain write that should move the object from the landing zone into the permanent public store.
     ClassroomFilter:
       type: object
       description: Student filter
@@ -1597,8 +1495,7 @@ components:
         bannerKey:
           type: string
           description: >
-            Classroom banner object key in the permanent public store (`public/{uuid}`), after
-            create/update confirmed the landing-zone upload.
+            Classroom banner object key in the permanent public store (`public/{uuid}`), after create/update confirmed the landing-zone upload.
           minLength: 1
           maxLength: 64
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
@@ -1648,8 +1545,7 @@ components:
     ClassroomBasePaymentPlanInput:
       type: object
       description: >
-        Optional base payment plan on classroom create. Omitted amount is 0 (free). Omitted type is
-        PER_SESSION.
+        Optional base payment plan on classroom create. Omitted amount is 0 (free). Omitted type is PER_SESSION.
       additionalProperties: false
       properties:
         type:
@@ -1691,8 +1587,7 @@ components:
     CreateClassroomMemberPaymentPlanCommand:
       type: object
       description: >
-        Command to create a current payment plan for a classroom member. Takes effect immediately;
-        effective dates are set by the server (no future scheduling).
+        Command to create a current payment plan for a classroom member. Takes effect immediately; effective dates are set by the server (no future scheduling).
       additionalProperties: false
       required:
         - type
@@ -1750,8 +1645,7 @@ components:
         fromClassroomBase:
           type: boolean
           description: >
-            True when this plan was copied from the classroom base and should follow later
-            base changes.
+            True when this plan was copied from the classroom base and should follow later base changes.
           example: true
         createdDate:
           type: string
@@ -1801,9 +1695,7 @@ components:
         bannerKey:
           type: string
           description: >
-            Optional public landing-zone key from `POST /private/storage` with `isPublic: true`
-            (`public/{uuid}`). When present, create confirms the upload (landing zone →
-            permanent public store). Omit to create without a banner.
+            Optional public landing-zone key from `POST /private/storage` with `isPublic: true` (`public/{uuid}`). When present, create confirms the upload (landing zone → permanent public store). Omit to create without a banner.
           minLength: 1
           maxLength: 64
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
@@ -1826,9 +1718,7 @@ components:
         bannerKey:
           type: string
           description: >
-            Optional public landing-zone key from `POST /private/storage` with `isPublic: true`
-            (`public/{uuid}`). When present, update confirms the upload (landing zone →
-            permanent public store). Omit to leave the existing banner unchanged.
+            Optional public landing-zone key from `POST /private/storage` with `isPublic: true` (`public/{uuid}`). When present, update confirms the upload (landing zone → permanent public store). Omit to leave the existing banner unchanged.
           minLength: 1
           maxLength: 64
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
@@ -1927,7 +1817,6 @@ components:
           type: string
           description: >
             Denormalized avatar key from the account profile (copied at membership create/upsert; null when the profile has no avatar)
-
           maxLength: 255
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
         removedDate:
@@ -1948,8 +1837,7 @@ components:
     ClassroomSessionAttendanceStatus:
       type: string
       description: >
-        Attendance status for a classroom session. Unmarked members have no attendance row
-        (do not use a placeholder status).
+        Attendance status for a classroom session. Unmarked members have no attendance row (do not use a placeholder status).
       enum:
         - ATTENDED
         - ABSENT
@@ -1965,8 +1853,7 @@ components:
     ClassroomSessionCancelCause:
       type: string
       description: >
-        Why a classroom session was cancelled. Present when status is CANCELLED; omitted
-        otherwise.
+        Why a classroom session was cancelled. Present when status is CANCELLED; omitted otherwise.
       enum:
         - MANUAL
         - REMOVED_FROM_SERIES
@@ -1982,7 +1869,6 @@ components:
       type: object
       description: >
         Command to create an adhoc classroom session. Status is always OPEN and type is always ADHOC.
-
       additionalProperties: false
       required:
         - sessionDate
@@ -2019,10 +1905,7 @@ components:
     UpdateClassroomSessionCommand:
       type: object
       description: >
-        Command to update a classroom session. Name and description apply to any OPEN
-        session. sessionDate, startTime, and endTime apply only to OPEN ADHOC sessions;
-        SCHEDULE sessions reject those fields. Status and type cannot be changed here.
-
+        Command to update a classroom session. Name and description apply to any OPEN session. sessionDate, startTime, and endTime apply only to OPEN ADHOC sessions; SCHEDULE sessions reject those fields. Status and type cannot be changed here.
       additionalProperties: false
       properties:
         sessionDate:
@@ -2056,7 +1939,6 @@ components:
       type: object
       description: >
         Command to generate classroom sessions for the calendar month after runDate (same as the monthly job on the 7th).
-
       additionalProperties: false
       required:
         - runDate
@@ -2069,9 +1951,7 @@ components:
     GenerateClassroomInvoicesCommand:
       type: object
       description: >
-        Command to generate classroom invoices for an inclusive attendance window
-        (job uses previous-month start through first day of the current month).
-
+        Command to generate classroom invoices for an inclusive attendance window (job uses previous-month start through first day of the current month).
       additionalProperties: false
       required:
         - startDateTime
@@ -2184,8 +2064,7 @@ components:
           type: string
           format: uuid
           description: >
-            Account profile id of the user who created this session. Set on ADHOC create;
-            omitted on SCHEDULE (generated) sessions.
+            Account profile id of the user who created this session. Set on ADHOC create; omitted on SCHEDULE (generated) sessions.
           example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
         createdByDetails:
           $ref: "#/components/schemas/CreatorDetails"
@@ -2202,8 +2081,7 @@ components:
     CreatorDetails:
       type: object
       description: >
-        Denormalized creator snapshot stored on ADHOC resources at create time (accounts are a
-        separate aggregate). Not kept in sync if the profile later changes.
+        Denormalized creator snapshot stored on ADHOC resources at create time (accounts are a separate aggregate). Not kept in sync if the profile later changes.
       additionalProperties: false
       required:
         - name
@@ -2397,7 +2275,6 @@ components:
       type: object
       description: >
         Command to create classroom schedule recurrences — one persisted row per weekday in `byDays`
-
       additionalProperties: false
       required:
         - frequency
@@ -2472,8 +2349,7 @@ components:
     DeleteClassroomScheduleRecurrenceCommand:
       type: object
       description: >
-        Command to truncate a classroom schedule recurrence from cutoffDate onward and cancel
-        OPEN generated sessions on or after that date.
+        Command to truncate a classroom schedule recurrence from cutoffDate onward and cancel OPEN generated sessions on or after that date.
       additionalProperties: false
       required:
         - cutoffDate
@@ -2482,9 +2358,7 @@ components:
           type: string
           format: date
           description: >
-            Inclusive first date to remove from the series. RecurUntil becomes the day before;
-            OPEN sessions generated by this recurrence with sessionDate on or after this date
-            are cancelled with cancelCause REMOVED_FROM_SERIES.
+            Inclusive first date to remove from the series. RecurUntil becomes the day before; OPEN sessions generated by this recurrence with sessionDate on or after this date are cancelled with cancelCause REMOVED_FROM_SERIES.
           example: "2026-08-01"
     ClassroomScheduleRecurrenceResponse:
       type: object
@@ -2614,8 +2488,7 @@ components:
         avatarKey:
           type: string
           description: >
-            Avatar object key in the permanent public store (`public/{uuid}`), after profile
-            update confirmed the landing-zone upload.
+            Avatar object key in the permanent public store (`public/{uuid}`), after profile update confirmed the landing-zone upload.
           minLength: 1
           maxLength: 64
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
@@ -2633,10 +2506,7 @@ components:
     UpdateAccountProfileCommand:
       type: object
       description: >
-        Command to upsert the authenticated user's account profile. Updates `firstName`,
-        `lastName`, and `avatarKey`. Email is taken from `X-ID-Token`. Submitting `avatarKey`
-        confirms the public landing-zone upload into the permanent public store.
-
+        Command to upsert the authenticated user's account profile. Updates `firstName`, `lastName`, and `avatarKey`. Email is taken from `X-ID-Token`. Submitting `avatarKey` confirms the public landing-zone upload into the permanent public store.
       additionalProperties: false
       required:
         - firstName
@@ -2658,10 +2528,7 @@ components:
         avatarKey:
           type: string
           description: >
-            Public landing-zone key from `POST /private/storage` with `isPublic: true`
-            (`public/{uuid}`). Profile update confirms the upload (landing zone → permanent
-            public store; idempotent if already confirmed). Re-submit the current key when the
-            avatar is unchanged.
+            Public landing-zone key from `POST /private/storage` with `isPublic: true` (`public/{uuid}`). Profile update confirms the upload (landing zone → permanent public store; idempotent if already confirmed). Re-submit the current key when the avatar is unchanged.
           minLength: 1
           maxLength: 64
           example: public/3e4ef8d1-9581-402f-9e27-fec209aeb2d8
@@ -2700,9 +2567,7 @@ components:
     CreateClassroomInvoiceAdhocCommand:
       type: object
       description: >
-        Command to create an adhoc classroom invoice. Status is always DRAFT and type is always ADHOC.
-        Period is not set. Totals are computed by the server.
-
+        Command to create an adhoc classroom invoice. Status is always DRAFT and type is always ADHOC. Period is not set. Totals are computed by the server.
       additionalProperties: false
       required:
         - memberId
@@ -2729,7 +2594,6 @@ components:
       type: object
       description: >
         One line on an adhoc classroom invoice. finalAmount is not accepted; the server sets it to unitPrice * quantity.
-
       additionalProperties: false
       required:
         - kind
@@ -2760,10 +2624,7 @@ components:
     UpdateClassroomInvoiceCommand:
       type: object
       description: >
-        Command to replace lines on a DRAFT classroom invoice. Totals are computed by the server.
-        Member, type, period, payment fields, and status cannot be changed. Omitted note leaves
-        the existing note unchanged.
-
+        Command to replace lines on a DRAFT classroom invoice. Totals are computed by the server. Member, type, period, payment fields, and status cannot be changed. Omitted note leaves the existing note unchanged.
       additionalProperties: false
       required:
         - lines
@@ -2783,10 +2644,7 @@ components:
     CompleteClassroomInvoiceCommand:
       type: object
       description: >
-        Command to mark an APPROVED classroom invoice COMPLETED and record payment.
-        paidAt is set by the server. paidAmount is not required to equal totalAmount
-        (partial payment is allowed); use paymentNote to explain shortfalls or other
-        payment details.
+        Command to mark an APPROVED classroom invoice COMPLETED and record payment. paidAt is set by the server. paidAmount is not required to equal totalAmount (partial payment is allowed); use paymentNote to explain shortfalls or other payment details.
       additionalProperties: false
       required:
         - paidAmount
@@ -2796,8 +2654,7 @@ components:
           type: integer
           format: int64
           description: >
-            Amount paid in the smallest currency unit. May be less than (or differ from)
-            the invoice totalAmount; the server does not enforce equality.
+            Amount paid in the smallest currency unit. May be less than (or differ from) the invoice totalAmount; the server does not enforce equality.
           minimum: 0
           example: 1200000
         paymentMethod:
@@ -2940,24 +2797,19 @@ components:
           type: string
           format: date
           description: >
-            Inclusive start of the GENERATED billing window (same date as the generation job
-            window start). Omitted on ADHOC invoices.
+            Inclusive start of the GENERATED billing window (same date as the generation job window start). Omitted on ADHOC invoices.
           example: "2026-10-01"
         billingEnd:
           type: string
           format: date
           description: >
-            End of the GENERATED billing window (same date as the generation job window end —
-            for the monthly job, the first day of the following month). Omitted on ADHOC
-            invoices. Together with billingStart this is the GENERATED uniqueness / idempotency
-            key per member.
+            End of the GENERATED billing window (same date as the generation job window end — for the monthly job, the first day of the following month). Omitted on ADHOC invoices. Together with billingStart this is the GENERATED uniqueness / idempotency key per member.
           example: "2026-11-01"
         createdBy:
           type: string
           format: uuid
           description: >
-            Account profile id of the user who created this invoice. Set on ADHOC create;
-            omitted on GENERATED invoices.
+            Account profile id of the user who created this invoice. Set on ADHOC create; omitted on GENERATED invoices.
           example: 7c9e6679-7425-40de-944b-e07fc1f90ae7
         createdByDetails:
           $ref: "#/components/schemas/CreatorDetails"
