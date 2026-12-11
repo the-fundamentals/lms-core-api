@@ -1,6 +1,6 @@
 package tech.sangdang.lmscoreapi.modules.utility.dom;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,8 +22,8 @@ public class StorageGrants {
   public static final String TABLE_NAME = "storage_grants";
 
   private @Id Long id; // auto increment
-  private @CreatedDate LocalDateTime createdDate;
-  private @LastModifiedDate LocalDateTime lastModifiedDate;
+  private @CreatedDate OffsetDateTime createdDate;
+  private @LastModifiedDate OffsetDateTime lastModifiedDate;
 
   private UUID ownerId;
   private String objectKey;

@@ -6,8 +6,9 @@ import static tech.sangdang.lmscoreapi.modules.management.support.ClassroomFixtu
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import tech.sangdang.lmscoreapi.modules.management.dom.ClassroomScheduleRecurrence;
 import tech.sangdang.lmscoreapi.modules.management.dom.RecurrenceFrequency;
@@ -27,7 +28,8 @@ public final class ClassroomScheduleRecurrenceFixtures {
   public static final String END_TIME_VALUE = "10:30:00";
   public static final String NAME = "Week 1 lecture";
   public static final String DESCRIPTION = "Introduction to the course and classroom expectations";
-  public static final LocalDateTime DELETED_AT = LocalDateTime.of(2026, 7, 20, 10, 0, 0);
+  public static final OffsetDateTime DELETED_AT =
+      OffsetDateTime.of(2026, 7, 20, 10, 0, 0, 0, ZoneOffset.UTC);
 
   private ClassroomScheduleRecurrenceFixtures() {}
 

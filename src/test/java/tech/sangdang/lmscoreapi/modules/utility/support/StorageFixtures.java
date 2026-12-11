@@ -1,6 +1,7 @@
 package tech.sangdang.lmscoreapi.modules.utility.support;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import tech.sangdang.lmscoreapi.modules.utility.dom.StorageGrants;
 
@@ -19,8 +20,10 @@ public final class StorageFixtures {
   public static final String BAD_PRIVATE_OBJECT_KEY = "public/not-a-private-key";
   public static final UUID OWNER_ID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
   public static final Long GRANT_ID = 1L;
-  public static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 7, 14, 0, 0, 0);
-  public static final LocalDateTime MODIFIED_AT = LocalDateTime.of(2026, 7, 14, 0, 0, 0);
+  public static final OffsetDateTime CREATED_AT =
+      OffsetDateTime.of(2026, 7, 14, 0, 0, 0, 0, ZoneOffset.UTC);
+  public static final OffsetDateTime MODIFIED_AT =
+      OffsetDateTime.of(2026, 7, 14, 0, 0, 0, 0, ZoneOffset.UTC);
 
   private StorageFixtures() {}
 
