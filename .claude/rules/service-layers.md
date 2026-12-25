@@ -1,9 +1,7 @@
 ---
-description: Contracted vs internal — JDBC-only on the impl; internal for mixed I/O+DB or utilities
-globs: "**/app/**/*.java"
-alwaysApply: false
+paths:
+  - "**/app/**/*.java"
 ---
-
 # Service layers
 
 ## Contracted (`app/` + `app/impl/`)

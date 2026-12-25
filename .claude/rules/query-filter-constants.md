@@ -1,9 +1,7 @@
 ---
-description: Use Entity.Fields and Operators constants when building QueryFilterConditions
-globs: src/**/*.java
-alwaysApply: false
+paths:
+  - "src/**/*.java"
 ---
-
 # Query filter field / operator constants
 
 When building `QueryFilterConditions` (or `BaseQuery.addFilter`), do not hardcode field names or operator strings.

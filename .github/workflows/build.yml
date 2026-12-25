@@ -21,6 +21,7 @@ jobs:
     outputs:
       version: ${{ steps.meta.outputs.version }}
       image: ${{ steps.meta.outputs.image }}
+    environment: dev
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 #v7
@@ -145,7 +146,7 @@ jobs:
                 "docker rm api 2>/dev/null || true",
                 "docker image prune -af",
                 "docker pull \($img)",
-                "docker run -d --rm --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env \($img)",
+                "docker run -d --rm --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env --env-file /etc/lms/db.env \($img)",
                 "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')

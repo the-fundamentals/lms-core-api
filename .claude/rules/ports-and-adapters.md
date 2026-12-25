@@ -1,9 +1,7 @@
 ---
-description: Outbound I/O goes through a domain port; the adapter lives in infra
-globs: "**/{dom/ports/**,infra/**,app/**}/*.java"
-alwaysApply: false
+paths:
+  - "**/{dom/ports/**,infra/**,app/**}/*.java"
 ---
-
 # Ports and adapters
 
 Every outbound system (S3, Cognito/JWT decode, HTTP to another service, queues)

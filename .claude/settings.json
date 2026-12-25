@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(./gradlew:*)",
+      "Bash(gradlew.bat:*)",
+      "Bash(.\\gradlew.bat:*)"
+    ]
+  }
+}

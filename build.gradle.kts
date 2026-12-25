@@ -18,6 +18,7 @@ java {
 
 spotless {
     java {
+        target("src/**/*.java")
         removeUnusedImports()
         googleJavaFormat("1.35.0")
     }

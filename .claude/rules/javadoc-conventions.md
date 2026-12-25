@@ -1,9 +1,7 @@
 ---
-description: Glanceable JavaDoc on service contracts; short repository method names with JavaDoc
-globs: "**/{*Service.java,*Repository.java}"
-alwaysApply: false
+paths:
+  - "**/{*Service.java,*Repository.java}"
 ---
-
 # Service and repository JavaDoc
 
 Write for a glance, not a spec dump. Put this on **contracted service interfaces**

@@ -1,8 +1,3 @@
----
-description: Do not add custom MapStruct mappings without asking first
-alwaysApply: true
----
-
 # Mapper mappings
 
 Do not add custom MapStruct mappings (`@Mapping`, `@Mappings`, `@AfterMapping`, `expression`, `qualifiedBy`, or a hand-written mapping method) unless the user has agreed in this conversation.

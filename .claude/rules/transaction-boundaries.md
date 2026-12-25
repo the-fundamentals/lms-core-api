@@ -1,9 +1,7 @@
 ---
-description: @Transactional proxy rules and keeping outbound I/O outside DB transactions
-globs: "**/app/**/*.java"
-alwaysApply: false
+paths:
+  - "**/app/**/*.java"
 ---
-
 # Transaction boundaries
 
 Spring `@Transactional` only applies across a **different bean**. When to add an

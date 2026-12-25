@@ -1,9 +1,7 @@
 ---
-description: Banned service-layer class suffixes; Impl only on contracted implementations
-globs: "**/app/**/*.java"
-alwaysApply: false
+paths:
+  - "**/app/**/*.java"
 ---
-
 # Service naming
 
 Do not use these names/suffixes in `app/` or `app/impl/`:
