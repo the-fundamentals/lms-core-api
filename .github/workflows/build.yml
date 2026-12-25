@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    name: 🏢 Build
+    name: 🛠️ Build & Test
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -61,7 +61,7 @@ jobs:
           ./gradlew bootBuildImage --publishImage --imageName="$IMAGE"
 
   deploy-dev-approval-gate:
-    name: 🔒 Deploy Dev Approval Gate
+    name: 🔒 Dev Approval Gate
     needs: build
     runs-on: ubuntu-latest
     environment: dev-approval-gate
@@ -97,7 +97,27 @@ jobs:
             --instance-ids "$EC2_INSTANCE_ID" \
             --query InstanceStatuses[0].InstanceState.Name \
             --output text)
-          
+
+          if [[ "$status" == "running" ]]; then
+            icon="🟢"; alert="TIP"; verdict="Ready for deployment."
+          else
+            icon="🔴"; alert="CAUTION"; verdict="Deployment blocked. Start the instance, then re-run this job."
+          fi
+
+          {
+            echo "## 🖥️ EC2 pre-flight check"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| **State** | $icon \`$status\` |"
+            echo "| **Instance** | \`$EC2_INSTANCE_ID\` |"
+            echo "| **Region** | \`$AWS_REGION\` |"
+            echo "| **Commit** | \`${GITHUB_SHA::7}\` on \`$GITHUB_REF_NAME\` |"
+            echo
+            echo "> [!$alert]"
+            echo "> $verdict"
+          } >> "$GITHUB_STEP_SUMMARY"
+
           if [[ "$status" != "running" ]]; then
             echo "::error::EC2 instance has not started. Cannot proceed with deployment! :["
             exit 1
@@ -116,13 +136,10 @@ jobs:
       #   docker run --env-file /etc/lms/app.env ...
       # Add/rename a var with the EC2_ prefix in GitHub settings to pick it up —
       # no workflow edit required.
-      #
-      # Also always appends SPRING_PROFILES_ACTIVE from the same-named GitHub var.
       - name: Load variables from GitHub Variables
         id: ec2-vars
         env:
           GITHUB_VARS: ${{ toJSON(vars) }}
-          SPRING_PROFILES_ACTIVE: ${{ vars.SPRING_PROFILES_ACTIVE }}
         run: |
           # Dual KEY=value lines for Docker --env-file / shell EnvironmentFile.
           # base64 avoids SSM/shell escaping issues for arbitrary values.
