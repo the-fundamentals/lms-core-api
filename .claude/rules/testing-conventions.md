@@ -1,6 +1,6 @@
 ---
-globs: **/src/test/**/*.java
-alwaysApply: false
+paths:
+  - "**/src/test/**/*.java"
 ---
 # Clean, readable controller integration tests
 

@@ -1,9 +1,8 @@
 ---
-description: DTO naming and OpenAPI schema conventions for lms-core-api
-globs: openapi/**/*.yml,src/**/*.java
-alwaysApply: false
+paths:
+  - "openapi/**/*.yml"
+  - "src/**/*.java"
 ---
-
 # DTO Naming (Command / Query / Response)
 
 Every DTO performs exactly one role:

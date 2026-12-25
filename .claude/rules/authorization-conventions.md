@@ -1,7 +1,3 @@
----
-description: Role authorization is path-prefix based (/admin/, /private/, /user/, etc.) across the whole app
-alwaysApply: false
----
 # Path-based authorization
 
 API authorization is **path-prefix by role** (or by auth requirement). Restricted endpoints live under that prefix.

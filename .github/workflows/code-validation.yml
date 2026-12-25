@@ -21,9 +21,28 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # A new branch has no "before" commit, so the action would scan the whole history.
+      # Limit it to the commits made since the branch left the default branch.
+      - name: Find new commits
+        id: range
+        if: github.event.created && github.ref_name != github.event.repository.default_branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          base=$(git merge-base "origin/$DEFAULT_BRANCH" HEAD)
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=$base" >> "$GITHUB_OUTPUT"
+            echo "head=HEAD" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Secret Scanning
+        if: steps.range.outputs.skip != 'true'
         uses: trufflesecurity/trufflehog@27b0417c16317ca9a472a9a8092acce143b49c55 #v3.95.9
         with:
+          base: ${{ steps.range.outputs.base }}
+          head: ${{ steps.range.outputs.head }}
           extra_args: --results=verified,unknown,unverified
 
 #  lint:

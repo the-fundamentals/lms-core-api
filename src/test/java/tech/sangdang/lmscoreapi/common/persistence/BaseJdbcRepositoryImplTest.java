@@ -413,13 +413,10 @@ class BaseJdbcRepositoryImplTest {
     return criteria.getValue();
   }
 
-  @SuppressWarnings("unchecked")
   private void stubProperty(String field, Class<?> type) {
     PersistentProperty<?> property = mock(PersistentProperty.class);
-    lenient().when(property.getType()).thenReturn((Class) type);
-    lenient()
-        .when(persistentEntity.getPersistentProperty(field))
-        .thenReturn((PersistentProperty) property);
+    lenient().doReturn(type).when(property).getType();
+    lenient().doReturn(property).when(persistentEntity).getPersistentProperty(field);
   }
 
   private Query captureStreamedQuery() {
