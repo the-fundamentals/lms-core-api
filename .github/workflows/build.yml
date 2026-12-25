@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    name: 🏢 Build
+    name: 🛠️ Build & Test
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -60,9 +60,17 @@ jobs:
           chmod a+x ./gradlew
           ./gradlew bootBuildImage --publishImage --imageName="$IMAGE"
 
-  deploy:
-    name: 🚀 Deploy
+  deploy-dev-approval-gate:
+    name: 🔒 Dev Approval Gate
     needs: build
+    runs-on: ubuntu-latest
+    environment: dev-approval-gate
+    steps:
+      - run: echo "Dev deployment approved"
+
+  deploy-dev:
+    name: 🚀 Deploy Dev
+    needs: [build, deploy-dev-approval-gate]
     runs-on: ubuntu-latest
     environment: dev
     permissions:
@@ -70,8 +78,8 @@ jobs:
       packages: read
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
-      AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
-      AWS_EC2_INSTANCE_ID: ${{ secrets.AWS_EC2_INSTANCE_ID }}
+      AWS_ROLE_TO_ASSUME: ${{ vars.AWS_ROLE_TO_ASSUME }}
+      AWS_EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       IMAGE: ${{ needs.build.outputs.image }}
     steps:
       - name: Setup AWS
@@ -79,6 +87,41 @@ jobs:
         with:
           aws-region: ${{ env.AWS_REGION }}
           role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
+
+      - name: Check if AWS EC2 has been enabled
+        env: 
+          EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
+        run: |
+          status=$(aws ec2 describe-instance-status \
+            --include-all-instances \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --query InstanceStatuses[0].InstanceState.Name \
+            --output text)
+
+          if [[ "$status" == "running" ]]; then
+            icon="🟢"; alert="TIP"; verdict="Ready for deployment."
+          else
+            icon="🔴"; alert="CAUTION"; verdict="Deployment blocked. Start the instance, then re-run this job."
+          fi
+
+          {
+            echo "## 🖥️ EC2 pre-flight check"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| **State** | $icon \`$status\` |"
+            echo "| **Instance** | \`$EC2_INSTANCE_ID\` |"
+            echo "| **Region** | \`$AWS_REGION\` |"
+            echo "| **Commit** | \`${GITHUB_SHA::7}\` on \`$GITHUB_REF_NAME\` |"
+            echo
+            echo "> [!$alert]"
+            echo "> $verdict"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$status" != "running" ]]; then
+            echo "::error::EC2 instance has not started. Cannot proceed with deployment! :["
+            exit 1
+          fi
 
       # EC2_* variable forwarding
       # ---------------------------
@@ -93,13 +136,10 @@ jobs:
       #   docker run --env-file /etc/lms/app.env ...
       # Add/rename a var with the EC2_ prefix in GitHub settings to pick it up —
       # no workflow edit required.
-      #
-      # Also always appends SPRING_PROFILES_ACTIVE from the same-named GitHub var.
       - name: Load variables from GitHub Variables
         id: ec2-vars
         env:
           GITHUB_VARS: ${{ toJSON(vars) }}
-          SPRING_PROFILES_ACTIVE: ${{ vars.SPRING_PROFILES_ACTIVE }}
         run: |
           # Dual KEY=value lines for Docker --env-file / shell EnvironmentFile.
           # base64 avoids SSM/shell escaping issues for arbitrary values.
@@ -146,7 +186,7 @@ jobs:
                 "docker rm api 2>/dev/null || true",
                 "docker image prune -af",
                 "docker pull \($img)",
-                "docker run -d --rm --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env --env-file /etc/lms/db.env \($img)",
+                "docker run -d --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env --env-file /etc/lms/db.env \($img)",
                 "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')

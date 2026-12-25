@@ -16,9 +16,4 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: software.amazon.jdbc.Driver
-    hikari:
-      data-source-properties:
-        wrapperPlugins: iam
-        wrapperDialect: rds-pg
-      exception-override-class-name: software.amazon.jdbc.util.HikariCPSQLException
+    driver-class-name: org.postgresql.Driver
