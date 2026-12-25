@@ -80,6 +80,21 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
 
+      - name: Check if AWS EC2 has been enabled
+        env: 
+          EC2_INSTANCE_ID: ${{ secrets.AWS_EC2_INSTANCE_ID }}
+        run: |
+          status=$(aws ec2 describe-instance-status \
+            --include-all-instances \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --query InstanceStatuses[0].InstanceState.Name \
+            --output text)
+          
+          if [[ "$status" != "running" ]]; then
+            echo "::error::EC2 instance has not started. Cannot proceed with deployment! :["
+            exit 1
+          fi
+
       # EC2_* variable forwarding
       # ---------------------------
       # Any GitHub Actions variable (repository or environment `dev`) whose name
