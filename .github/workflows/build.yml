@@ -60,8 +60,14 @@ jobs:
           chmod a+x ./gradlew
           ./gradlew bootBuildImage --publishImage --imageName="$IMAGE"
 
-  deploy:
-    name: 🚀 Deploy
+  deploy-dev-approval-gate:
+    name: 🔒 Deploy Dev Approval Gate
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dev-approval-gate
+
+  deploy-dev:
+    name: 🚀 Deploy Dev
     needs: build
     runs-on: ubuntu-latest
     environment: dev
@@ -70,8 +76,8 @@ jobs:
       packages: read
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
-      AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
-      AWS_EC2_INSTANCE_ID: ${{ secrets.AWS_EC2_INSTANCE_ID }}
+      AWS_ROLE_TO_ASSUME: ${{ vars.AWS_ROLE_TO_ASSUME }}
+      AWS_EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       IMAGE: ${{ needs.build.outputs.image }}
     steps:
       - name: Setup AWS
@@ -82,7 +88,7 @@ jobs:
 
       - name: Check if AWS EC2 has been enabled
         env: 
-          EC2_INSTANCE_ID: ${{ secrets.AWS_EC2_INSTANCE_ID }}
+          EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
         run: |
           status=$(aws ec2 describe-instance-status \
             --include-all-instances \
