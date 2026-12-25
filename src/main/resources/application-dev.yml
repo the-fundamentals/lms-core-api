@@ -16,7 +16,7 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: software.amazon.jdbc.Driver
+    driver-class-name: org.postgresql.Driver
     hikari:
       data-source-properties:
         wrapperPlugins: iam
