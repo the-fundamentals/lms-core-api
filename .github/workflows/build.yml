@@ -65,10 +65,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: dev-approval-gate
+    steps:
+      - run: echo "Dev deployment approved"
 
   deploy-dev:
     name: 🚀 Deploy Dev
-    needs: build
+    needs: [build, deploy-dev-approval-gate]
     runs-on: ubuntu-latest
     environment: dev
     permissions:
