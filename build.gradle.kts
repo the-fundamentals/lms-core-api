@@ -25,7 +25,7 @@ spotless {
 }
 
 openApiGenerate {
-    inputSpec.set("$projectDir/openapi.yml")
+    inputSpec.set("$projectDir/src/main/resources/openapi.yml")
     validateSpec.set(true)
     generatorName.set("spring")
     outputDir.set("$projectDir/build/generated/openapi")
@@ -119,13 +119,6 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok")
     testAnnotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     testAnnotationProcessor("org.mapstruct:mapstruct-processor:$mapstructVersion")
-}
-
-// Copy the openapi.yml file from `root` to `resources`
-tasks.named<ProcessResources>("processResources") {
-    from(rootProject.file("openapi.yml")) {
-        into("openapi")
-    }
 }
 
 tasks.withType<Test> {
