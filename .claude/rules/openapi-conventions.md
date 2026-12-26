@@ -1,6 +1,6 @@
 ---
 paths:
-  - "openapi/**/*.yml"
+  - "src/main/resources/openapi.yml"
   - "src/**/*.java"
 ---
 # DTO Naming (Command / Query / Response)
@@ -38,7 +38,7 @@ Domain entities (e.g. `Classroom`) stay in application/domain code. OpenAPI expo
 
 # OpenAPI version
 
-Never change `info.version` in `openapi/openapi.yml`. Do not bump, rewrite, or "helpfully" update that field.
+Never change `info.version` in `src/main/resources/openapi.yml`. Do not bump, rewrite, or "helpfully" update that field.
 
 ```yaml
 # ❌ BAD — any edit to this field

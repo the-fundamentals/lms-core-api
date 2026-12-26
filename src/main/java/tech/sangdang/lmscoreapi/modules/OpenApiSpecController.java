@@ -3,6 +3,7 @@ package tech.sangdang.lmscoreapi.modules;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -10,10 +11,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.sangdang.lmscoreapi.config.properties.CognitoProperties;
 
+@Profile("dev")
 @RestController
 @RequiredArgsConstructor
 public class OpenApiSpecController {
-  private static final String OPENAPI_CLASSPATH = "openapi/openapi.yml";
+  private static final String OPENAPI_CLASSPATH = "openapi.yml";
   private final CognitoProperties cognitoProperties;
 
   /**
