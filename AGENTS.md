@@ -8,9 +8,8 @@
 - `.cursor/rules/` — Cursor agent rules for this API (OpenAPI, services, auth, tests).
 - `docker/` — Compose for LocalStack (`4566`) and PostgreSQL 16 (`5432`).
 - `gradle/` — Gradle 9.5.1 wrapper distribution metadata and JAR.
-- `openapi.yml` — Canonical API contract.
 - `src/main/java/` — Application code (`tech.sangdang.lmscoreapi`).
-- `src/main/resources/` — `application*.yml`, `schema.sql`.
+- `src/main/resources/` — `application*.yml`, `schema.sql`, `openapi.yml` (API contract).
 - `src/test/java/` — JUnit 5 web-slice and Mockito tests.
 - `build.gradle.kts` / `settings.gradle.kts` / `gradle.properties` — Build.
 
@@ -35,7 +34,7 @@ Requires **JDK 25**. CI uses Temurin 25. Gradle **9.5.1** via the wrapper.
 # Compile only (Java type-check)
 ./gradlew compileJava compileTestJava
 
-# Generate Spring interfaces/models from openapi.yml
+# Generate Spring interfaces/models from src/main/resources/openapi.yml
 ./gradlew openApiGenerate
 
 # Run the API (default Spring profile; needs Postgres on 5432)
@@ -58,7 +57,7 @@ To run the application in local mode, run `./gradlew bootRun --args='--spring.pr
 
 - **Format:** Spotless `googleJavaFormat("1.35.0")` and unused-import removal.
 - **Generated HTTP models/APIs:** `tech.sangdang.lmscoreapi.generated.*` —
-  produced from `openapi.yml`; do not edit under `build/generated/`.
+  produced from `src/main/resources/openapi.yml`; do not edit under `build/generated/`.
 - **DTO roles in the spec:** Command (writes), Query/Filter (read input),
   Response (output). Request/response bodies `$ref` `components/schemas`.
 - **Controllers:** `@RestController`, `implements` generated `*Api`, inject
@@ -133,7 +132,7 @@ unverified). Super-linter is commented out.
 ## Agent Guardrails
 
 - Do not edit `build/`.
-- Do not change `openapi.yml` `info.version`.
+- Do not change `src/main/resources/openapi.yml` `info.version`.
 - Do not inject `app/internal` types into controllers.
 - Do not hold S3/HTTP I/O inside `@Transactional` methods.
 - Do not replace `BaseJdbcRepositoryImpl` Criteria with ad-hoc SQL unless
@@ -144,7 +143,7 @@ unverified). Super-linter is commented out.
 
 ## Extensibility Hooks
 
-- **New HTTP API:** add path + schemas in `openapi.yml`, regenerate,
+- **New HTTP API:** add path + schemas in `src/main/resources/openapi.yml`, regenerate,
   implement `*Api`, add contracted service + tests.
 - **New module:** same package split as `account`, `management`, `utility`.
 - **Outbound I/O:** a `dom/ports` interface + `infra` implementation (see
@@ -161,7 +160,7 @@ unverified). Super-linter is commented out.
 
 ## Further Reading
 
-- [openapi.yml](openapi.yml) — HTTP contract.
+- [openapi.yml](src/main/resources/openapi.yml) — HTTP contract.
 - [src/main/resources/schema.sql](src/main/resources/schema.sql) — DDL.
 - [src/main/java/tech/sangdang/lmscoreapi/config/SecurityConfig.java](src/main/java/tech/sangdang/lmscoreapi/config/SecurityConfig.java)
 - [docker/docker-compose.yml](docker/docker-compose.yml)
