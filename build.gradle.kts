@@ -25,7 +25,7 @@ spotless {
 }
 
 openApiGenerate {
-    inputSpec.set("$projectDir/openapi/openapi.yml")
+    inputSpec.set("$projectDir/openapi.yml")
     validateSpec.set(true)
     generatorName.set("spring")
     outputDir.set("$projectDir/build/generated/openapi")
@@ -123,7 +123,7 @@ dependencies {
 
 // Copy the openapi.yml file from `root` to `resources`
 tasks.named<ProcessResources>("processResources") {
-    from(rootProject.file("openapi/openapi.yml")) {
+    from(rootProject.file("openapi.yml")) {
         into("openapi")
     }
 }
