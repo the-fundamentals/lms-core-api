@@ -79,8 +79,8 @@ jobs:
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
       AWS_ROLE_TO_ASSUME: ${{ vars.AWS_ROLE_TO_ASSUME }}
-      AWS_EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       IMAGE: ${{ needs.build.outputs.image }}
+      ENVIRONMENT: dev
     steps:
       - name: Setup AWS
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.2.0
@@ -88,13 +88,24 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
 
+      - name: Fetch EC2 Instance ID
+        id: ec2
+        env:
+          AWS_EC2_INSTANCE_ID_PARAM_NAME: ${{ vars.AWS_EC2_INSTANCE_ID_PARAM_NAME }}
+        run: |
+          ID=$(aws ssm get-parameter \
+            --name "$AWS_EC2_INSTANCE_ID_PARAM_NAME" \
+            --output text \
+            --query "Parameter.Value")
+          echo "instance_id=$ID" >> $GITHUB_OUTPUT
+
       - name: Check if AWS EC2 has been enabled
-        env: 
-          EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
+        env:
+          AWS_EC2_INSTANCE_ID: ${{ steps.ec2.outputs.instance_id }}
         run: |
           status=$(aws ec2 describe-instance-status \
             --include-all-instances \
-            --instance-ids "$EC2_INSTANCE_ID" \
+            --instance-ids "$AWS_EC2_INSTANCE_ID" \
             --query InstanceStatuses[0].InstanceState.Name \
             --output text)
 
@@ -110,7 +121,7 @@ jobs:
             echo "| | |"
             echo "|---|---|"
             echo "| **State** | $icon \`$status\` |"
-            echo "| **Instance** | \`$EC2_INSTANCE_ID\` |"
+            echo "| **Instance** | \`$AWS_EC2_INSTANCE_ID\` |"
             echo "| **Region** | \`$AWS_REGION\` |"
             echo "| **Commit** | \`${GITHUB_SHA::7}\` on \`$GITHUB_REF_NAME\` |"
             echo
@@ -123,70 +134,29 @@ jobs:
             exit 1
           fi
 
-      # EC2_* variable forwarding
-      # ---------------------------
-      # Any GitHub Actions variable (repository or environment `dev`) whose name
-      # starts with `EC2_` is written to /etc/lms/app.env on the instance (mode 600).
-      # Secrets are NOT included — only `vars`, not `secrets`.
-      #
-      # Each matching var is stored twice:
-      #   EC2_DATABASE_URL=...   (original name)
-      #   DATABASE_URL=...       (prefix stripped)
-      # so consumers can read either form. Point containers at the file with
-      #   docker run --env-file /etc/lms/app.env ...
-      # Add/rename a var with the EC2_ prefix in GitHub settings to pick it up —
-      # no workflow edit required.
-      - name: Load variables from GitHub Variables
-        id: ec2-vars
-        env:
-          GITHUB_VARS: ${{ toJSON(vars) }}
-        run: |
-          # Dual KEY=value lines for Docker --env-file / shell EnvironmentFile.
-          # base64 avoids SSM/shell escaping issues for arbitrary values.
-          ENV_FILE=$(jq -r '
-            to_entries
-            | map(select(.key | startswith("EC2_")))
-            | map(
-                "\(.key)=\(.value)",
-                "\(.key | ltrimstr("EC2_"))=\(.value)"
-              )
-            | .[]
-          ' <<< "$GITHUB_VARS")
-          echo "::notice::Writing to /etc/lms/app.env:"
-          if [ -z "$ENV_FILE" ]; then
-            echo "  (none)"
-          else
-            printf '%s\n' "$ENV_FILE"
-          fi
-          ENV_B64=$(printf '%s\n' "$ENV_FILE" | base64 -w0)
-          echo "env_b64=$ENV_B64" >> "$GITHUB_OUTPUT"
-
       - name: Connect & Deploy to EC2
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REG_USER: ${{ github.actor }}
-          ENV_B64: ${{ steps.ec2-vars.outputs.env_b64 }}
+          AWS_EC2_INSTANCE_ID: ${{ steps.ec2.outputs.instance_id }}
+          ENVIRONMENT: ${{ env.ENVIRONMENT }}
         run: |
           PARAMS=$(jq -n \
             --arg img "$IMAGE" \
             --arg tok "$TOKEN" \
             --arg usr "$REG_USER" \
-            --arg b64 "$ENV_B64" \
+            --arg profile "$ENVIRONMENT" \
             '{
               commands: [
                 "set -euo pipefail",
                 "export HOME=/root",
-                "mkdir -p /etc/lms",
-                "echo \($b64) | base64 -d > /etc/lms/app.env.tmp",
-                "chmod 600 /etc/lms/app.env.tmp",
-                "mv /etc/lms/app.env.tmp /etc/lms/app.env",
                 "trap \"docker logout ghcr.io\" EXIT",
                 "echo \($tok) | docker login ghcr.io -u \($usr) --password-stdin",
                 "docker stop api 2>/dev/null || true",
                 "docker rm api 2>/dev/null || true",
                 "docker image prune -af",
                 "docker pull \($img)",
-                "docker run -d --name api --network lms-net -p 80:8080 --env-file /etc/lms/app.env --env-file /etc/lms/db.env \($img)",
+                "docker run -d --name api --network lms-net -p 80:8080 -e SPRING_PROFILES_ACTIVE=\($profile) \($img)",
                 "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')
