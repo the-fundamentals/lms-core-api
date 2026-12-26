@@ -11,7 +11,10 @@ app:
 
 spring:
   config:
-    import: optional:classpath:.env.dev[.properties]
+    import: 
+      - optional:classpath:.env.dev[.properties]
+      - aws-parameterstore:/lms/dev/db/
+      - aws-parameterstore:/lms/dev/cognito/
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}

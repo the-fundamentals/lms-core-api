@@ -68,6 +68,7 @@ val mapstructVersion = project.property("mapstructVersion") as String
 val springdocVersion = project.property("springdocVersion") as String
 val openapiJacksonNullableVersion = project.property("openapiJacksonNullableVersion") as String
 val awsSdkVersion = project.property("awsSdkVersion") as String
+val springCloudAwsVersion = project.property("springCloudAwsVersion") as String
 val iCal4jVersion = project.property("iCal4jVersion") as String
 val awsJdbcWrapper = project.property("awsJdbcWrapper") as String
 
@@ -88,6 +89,10 @@ dependencies {
     implementation("software.amazon.awssdk:s3")
     implementation("software.amazon.awssdk:signin")
     implementation("software.amazon.jdbc:aws-advanced-jdbc-wrapper:$awsJdbcWrapper")
+
+    // Spring Cloud AWS
+    implementation(platform("io.awspring.cloud:spring-cloud-aws-dependencies:$springCloudAwsVersion"))
+    implementation("io.awspring.cloud:spring-cloud-aws-starter-parameter-store:$springCloudAwsVersion")
 
     // Misc libs
     implementation("org.mnode.ical4j:ical4j:$iCal4jVersion")
