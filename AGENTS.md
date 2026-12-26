@@ -1,14 +1,14 @@
 # Project Overview
 
-**lms-core-api** is the Learning Management System HTTP backend: Spring Boot 4 on Java 25, OpenAPI-first, Spring Data JDBC against PostgreSQL, Cognito JWT as an OAuth2 resource server, and S3 (or LocalStack) for file uploads. A sibling Bun package in `openapi/` publishes a TypeScript client (`@the-fundamentals/core-openapi`) to GitHub Packages.
+**lms-core-api** is the Learning Management System HTTP backend: Spring Boot 4 on Java 25, OpenAPI-first, Spring Data JDBC against PostgreSQL, Cognito JWT as an OAuth2 resource server, and S3 (or LocalStack) for file uploads.
 
 ## Repository Structure
 
-- `.github/` — GitHub Actions: Java build, TruffleHog, OpenAPI npm publish.
+- `.github/` — GitHub Actions: Java build, TruffleHog.
 - `.cursor/rules/` — Cursor agent rules for this API (OpenAPI, services, auth, tests).
 - `docker/` — Compose for LocalStack (`4566`) and PostgreSQL 16 (`5432`).
 - `gradle/` — Gradle 9.5.1 wrapper distribution metadata and JAR.
-- `openapi/` — Canonical `openapi.yml` plus Bun/hey-api TS client package.
+- `openapi/` — Canonical `openapi.yml`.
 - `src/main/java/` — Application code (`tech.sangdang.lmscoreapi`).
 - `src/main/resources/` — `application*.yml`, `schema.sql`.
 - `src/test/java/` — JUnit 5 web-slice and Mockito tests.
@@ -87,8 +87,6 @@ To run the application in local mode, run `./gradlew bootRun --args='--spring.pr
   class and test. Jackson 3 `tools.jackson.databind.json.JsonMapper` for
   MockMvc bodies. Auth helpers in
   `src/test/java/.../helpers/SecurityTestSupport.java`.
-- **OpenAPI `info.version`:** CI bumps this on publish; do not change it in
-  feature work.
 - **Commits:** No CONTRIBUTING template. History mixes freeform titles,
   `chore: bump openapi version to x.y.z [skip ci]`, and
   `feature: … (#N)`.
@@ -124,8 +122,7 @@ unverified). Super-linter is commented out.
 ## Security & Compliance
 
 - **Secrets:** Do not commit tokens. Compose fails without
-  `LOCALSTACK_AUTH_TOKEN`. `openapi/.npmrc` uses `GITHUB_TOKEN` for
-  `npm.pkg.github.com`. Cognito pool/client IDs appear as YAML defaults;
+  `LOCALSTACK_AUTH_TOKEN`. Cognito pool/client IDs appear as YAML defaults;
   override with `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID`,
   `COGNITO_BASE_DOMAIN`, `COGNITO_CLIENT_FULL_DOMAIN`.
 - **Scanning:** TruffleHog on push. No Dependabot config in this repo.
@@ -135,8 +132,7 @@ unverified). Super-linter is commented out.
 
 ## Agent Guardrails
 
-- Do not edit `build/` or `openapi/src/` / `openapi/dist/` generated TS
-  (`openapi/.gitignore` ignores `src` under that package after generate).
+- Do not edit `build/`.
 - Do not change `openapi/openapi.yml` `info.version`.
 - Do not inject `app/internal` types into controllers.
 - Do not hold S3/HTTP I/O inside `@Transactional` methods.
@@ -170,5 +166,4 @@ unverified). Super-linter is commented out.
 - [src/main/java/tech/sangdang/lmscoreapi/config/SecurityConfig.java](src/main/java/tech/sangdang/lmscoreapi/config/SecurityConfig.java)
 - [docker/docker-compose.yml](docker/docker-compose.yml)
 - [build.gradle.kts](build.gradle.kts)
-- [openapi/README.md](openapi/README.md) — Bun package stub only.
 - [README.md](README.md) — empty.
