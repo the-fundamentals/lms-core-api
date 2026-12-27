@@ -156,7 +156,7 @@ jobs:
                 "docker rm api 2>/dev/null || true",
                 "docker image prune -af",
                 "docker pull \($img)",
-                "docker run -d --name api --network lms-net -p 80:8080 -e SPRING_PROFILES_ACTIVE=\($profile) \($img)",
+                "docker run -d --name api --restart unless-stopped --network lms-net -p 80:8080 -e SPRING_PROFILES_ACTIVE=\($profile) \($img)",
                 "docker ps --filter name=api --format \"table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}\""
               ]
             }')
