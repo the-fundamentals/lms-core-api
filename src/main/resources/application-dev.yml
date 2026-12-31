@@ -1,5 +1,13 @@
 # Deployed-dev overrides. Activate with --spring.profiles.active=dev
+# Caddy terminates TLS and forwards plain HTTP. Trust its X-Forwarded-* headers so generated URLs
+# (the Swagger UI OAuth redirect) use https.
+server:
+  forward-headers-strategy: framework
+
 app:
+  cors:
+    # TODO: parameterize this. Until then, update the Amplify address if the Amplify app is recreated.
+    allowed-origins: http://localhost:3000,https://dev.d1hcgwi9vssxw5.amplifyapp.com
   utility:
     storage:
       landing-zone-bucket-name: lms-dev-fundamentals000-landing-zone
