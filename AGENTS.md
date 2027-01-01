@@ -7,7 +7,7 @@
 - `.github/` — GitHub Actions: Java build, TruffleHog.
 - `.cursor/rules/` — Cursor agent rules for this API (OpenAPI, services, auth, tests).
 - `docker/` — Compose for LocalStack (`4566`) and PostgreSQL 16 (`5432`).
-- `gradle/` — Gradle 9.5.1 wrapper distribution metadata and JAR.
+- `gradle/` — Gradle 9.9.4 wrapper distribution metadata and JAR.
 - `src/main/java/` — Application code (`tech.sangdang.lmscoreapi`).
 - `src/main/resources/` — `application*.yml`, `schema.sql`, `openapi.yml` (API contract).
 - `src/test/java/` — JUnit 5 web-slice and Mockito tests.
@@ -17,7 +17,7 @@ Build output (`build/`, including generated OpenAPI Java) is gitignored.
 
 ## Build & Development Commands
 
-Requires **JDK 25**. CI uses Temurin 25. Gradle **9.5.1** via the wrapper.
+Requires **JDK 25**. CI uses Temurin 25. Gradle **9.9.4** via the wrapper.
 `compileJava` depends on `openApiGenerate`.
 
 ```bash
@@ -27,7 +27,7 @@ Requires **JDK 25**. CI uses Temurin 25. Gradle **9.5.1** via the wrapper.
 # Tests only (JUnit Platform)
 ./gradlew test
 
-# Format check / apply (Spotless + google-java-format 1.35.0)
+# Format check / apply (Spotless + google-java-format 1.36.1)
 ./gradlew spotlessCheck
 ./gradlew spotlessApply
 
@@ -55,7 +55,7 @@ To run the application in local mode, run `./gradlew bootRun --args='--spring.pr
 
 ## Code Style & Conventions
 
-- **Format:** Spotless `googleJavaFormat("1.35.0")` and unused-import removal.
+- **Format:** Spotless `googleJavaFormat("1.36.1")` and unused-import removal.
 - **Generated HTTP models/APIs:** `tech.sangdang.lmscoreapi.generated.*` —
   produced from `src/main/resources/openapi.yml`; do not edit under `build/generated/`.
 - **DTO roles in the spec:** Command (writes), Query/Filter (read input),

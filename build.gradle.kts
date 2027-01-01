@@ -1,9 +1,9 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.1.1"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.diffplug.spotless") version "8.10.2"
-    id("org.openapi.generator") version "7.25.0"
+    id("com.diffplug.spotless") version "8.12.0"
+    id("org.openapi.generator") version "7.29.0"
 }
 
 group = "tech.sangdang"
@@ -20,7 +20,7 @@ spotless {
     java {
         target("src/**/*.java")
         removeUnusedImports()
-        googleJavaFormat("1.35.0")
+        googleJavaFormat("1.36.1")
     }
 }
 
